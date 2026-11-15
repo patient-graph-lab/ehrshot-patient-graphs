@@ -48,11 +48,19 @@ def index_dates(nodes: list) -> pd.Series:
 
 
 def make_splits(
-    nodes: list, y: np.ndarray, test_frac: float = 0.2, n_folds: int = 5, seed: int = 0
+    nodes: list,
+    y: np.ndarray,
+    test_frac: float = 0.2,
+    n_folds: int = 5,
+    seed: int = 0,
+    test_seed: int | None = None,
 ) -> Splits:
     """Patient-level test split, then stratified patient-grouped K-fold.
 
     `nodes`: (patient_id, prediction_time) pairs. `y`: 0/1 outcome per node.
+    `test_seed` fixes the held-out test patients independently of `seed` (default:
+    the same as `seed`). Repeated-seed experiments pass test_seed=0 so every seed
+    shares one test set and only the development folds change.
     Raises if any patient straddles two partitions (it cannot, by construction;
     the check is the guard against a future edit)."""
     y = np.asarray(y)
@@ -60,7 +68,9 @@ def make_splits(
         raise ValueError("nodes and y must be the same length")
     groups = np.array([n[0] for n in nodes])
     n_test_splits = max(2, round(1 / test_frac))
-    outer = StratifiedGroupKFold(n_test_splits, shuffle=True, random_state=seed)
+    outer = StratifiedGroupKFold(
+        n_test_splits, shuffle=True, random_state=seed if test_seed is None else test_seed
+    )
     dev_idx, test_idx = next(outer.split(np.zeros(len(y)), y, groups))
 
     inner = StratifiedGroupKFold(n_folds, shuffle=True, random_state=seed + 1)

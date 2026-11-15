@@ -84,3 +84,20 @@ def test_describe_is_counts_only():
     d = describe(nodes, y, make_splits(nodes, y))
     assert {"n_nodes", "n_patients", "prevalence"} <= set(d.columns)
     assert "patient_id" not in d.columns
+
+
+def test_fixed_test_seed_keeps_test_set_and_changes_folds():
+    nodes, y = _cohort()
+    a = make_splits(nodes, y, seed=1, test_seed=0)
+    b = make_splits(nodes, y, seed=2, test_seed=0)
+    assert np.array_equal(a.test, b.test)
+    assert not np.array_equal(a.folds[0][1], b.folds[0][1])
+    assert np.array_equal(a.dev, b.dev)
+
+
+def test_default_test_seed_is_unchanged_behaviour():
+    nodes, y = _cohort()
+    a = make_splits(nodes, y, seed=4)
+    b = make_splits(nodes, y, seed=4, test_seed=4)
+    assert np.array_equal(a.test, b.test)
+    assert all(np.array_equal(x[1], z[1]) for x, z in zip(a.folds, b.folds, strict=True))
