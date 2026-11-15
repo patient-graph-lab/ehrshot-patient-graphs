@@ -49,7 +49,7 @@ from typing import Any, Protocol
 
 import scipy.sparse as sp
 
-from ehrgraph.data.loader import Event, events_all, events_before
+from ehrgraph.data.loader import Event, events_all, events_before, events_within_window
 
 WEIGHTINGS = ("binary", "count", "count_normalized")
 DEDUPS = ("per_occurrence", "per_visit", "per_patient")
@@ -176,6 +176,7 @@ def build_node_vectors(
     weighting: str = "binary",
     dedup: str = "per_patient",
     rollup: dict[str, str] | None = None,
+    leak_days: int | None = None,
 ) -> tuple[sp.csr_matrix, list[tuple[int, datetime]], list[str]]:
     """Like build_patient_vectors, but keyed by (patient_id,
     prediction_time) node identity instead of patient_id alone -- issue
@@ -194,16 +195,28 @@ def build_node_vectors(
                        condition (issue #7), full history regardless of
                        prediction_time.
 
+    `leak_days` (only with censor=True; default None = no leak) lets in that
+    many days of the future past prediction_time, via events_within_window.
+    leak_days=0 is identical to the safe condition. It is the dose in the
+    leak dose-response experiments.
+
     Returns (matrix, node_order, code_order): matrix[i, j] is
     node_order[i]'s value for code_order[j]. The same patient_id can
     appear in node_order more than once, each row reflecting only what
     was knowable as of that specific prediction_time.
     """
+    if leak_days is not None and not censor:
+        raise ValueError("leak_days only applies with censor=True (censor=False is the full leak)")
     nodes = list(nodes)
     per_node_counts: dict[tuple[int, datetime], dict[str, int]] = {}
     for patient_id, prediction_time in nodes:
         subject = db[patient_id]
-        source_events = events_before(subject, prediction_time) if censor else events_all(subject)
+        if not censor:
+            source_events = events_all(subject)
+        elif leak_days:
+            source_events = events_within_window(subject, prediction_time, leak_days)
+        else:
+            source_events = events_before(subject, prediction_time)
         events = (e for e in source_events if e.table == table)
         per_node_counts[(patient_id, prediction_time)] = _deduped_counts(events, dedup, rollup)
 
