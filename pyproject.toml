@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-gnn = ["torch", "torch_geometric"]
+gnn = ["torch", "torch_geometric", "gensim"]
 dev = ["ruff", "pytest", "pre-commit", "nbstripout", "jupyter", "ipykernel"]
 
 [build-system]
@@ -37,3 +37,13 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# CPU-only torch on Linux: the default PyPI wheel bundles several GB of CUDA
+# libraries, and the team's machines have no GPU.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
