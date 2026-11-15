@@ -12,6 +12,7 @@ data/
   full_release/               link to your full EHRSHOT release (optional)
   clmbr/clmbr_features.pkl    CLMBR fingerprints for the trimmed stays
   splits/<task>_seed<k>.npz   patient-level train/validation/test splits
+  graphs/<task>/{safe,leaky,null}.npz   the similarity graphs (edge lists)
   embeddings/<task>/
       nodes.npz               the stay order every block lines up with
       honest/<method>.npz     one embedding block per method
