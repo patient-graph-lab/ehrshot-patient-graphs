@@ -31,7 +31,7 @@ def build_model(name: str, in_dim: int, hidden: int = 64, dropout: float = 0.5, 
             if name == "lr":
                 self.lin = nn.Linear(in_dim, 1)
             elif name == "sgc":
-                self.conv = SGConv(in_dim, 1, K=2, cached=False)
+                self.conv = SGConv(in_dim, 1, K=2, cached=True)
             elif name == "gcn":
                 self.c1, self.c2 = GCNConv(in_dim, hidden), GCNConv(hidden, 1)
             elif name == "sage":
