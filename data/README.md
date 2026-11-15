@@ -19,7 +19,7 @@ data/
       random/<method>.npz
 ```
 
-`<method>` is one of `dx_svd`, `ont_svd`, `deepwalk`, `node2vec`, `spectral`,
+`<method>` is one of `dx_svd`, `ont_svd`, `deepwalk`, `node2vec`, `spec`,
 `sgc`, `clmbr`. Paths come from `ehrgraph.project` (`p.clmbr_path`,
 `p.embeddings_dir(task)`, `p.splits_path(task)`); read and write blocks with
 `ehrgraph.data.derived`.
