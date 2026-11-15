@@ -5,8 +5,10 @@ saves the three similarity graphs on first use (data/graphs/), and for every
 cell trains on each fold's training stays and scores its validation stays.
 The held-out test set is not touched.
 
-Cell = (task, condition, embedding, model). Rows hold mean and sd over the 5
-patient-level folds of AUROC, AUPRC and F1. Aggregate numbers only.
+Cell = (task, condition, embedding, model). OUT.csv holds mean and sd over the
+5 patient-level folds of AUROC, AUPRC and F1; OUT_folds.csv holds the per-fold
+values (same folds in every cell, so differences can be paired).
+Aggregate numbers only.
 
 Run: uv run python -u scripts/phase4_models.py OUT.csv [method ...]
 """
@@ -64,7 +66,8 @@ def main() -> None:
     only = set(sys.argv[2:])
     p = setup()
     db = p.diagnoses
-    rows = []
+    rows, fold_rows = [], []
+    folds_out = out.replace(".csv", "_folds.csv")
     for task in TASKS:
         emb = p.embeddings_dir(task)
         nodes = load_nodes(emb)
@@ -86,6 +89,7 @@ def main() -> None:
                     t0 = time.time()
                     res = pd.DataFrame(run_cell(model, x, y, ei, folds))
                     row = {"task": task, "condition": cond, "embedding": method, "model": model}
+                    fold_rows += [row | r for r in res.to_dict("records")]
                     for m in ("auroc", "auprc", "f1"):
                         row[f"{m}_mean"] = res[m].mean()
                         row[f"{m}_sd"] = res[m].std(ddof=1)
@@ -97,7 +101,9 @@ def main() -> None:
                         flush=True,
                     )
                 pd.DataFrame(rows).to_csv(out, index=False)
+                pd.DataFrame(fold_rows).to_csv(folds_out, index=False)
     pd.DataFrame(rows).to_csv(out, index=False)
+    pd.DataFrame(fold_rows).to_csv(folds_out, index=False)
     print(f"wrote {out}")
 
 
