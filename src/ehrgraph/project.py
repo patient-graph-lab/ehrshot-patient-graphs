@@ -65,6 +65,13 @@ class Project:
 
         return OmopDatabase(self.tables, codes="source")
 
+    @property
+    def clmbr_path(self):
+        """The local CLMBR fingerprints for the trimmed data, or None if this
+        machine has not generated them (see ehrgraph.data.clmbr_export)."""
+        path = self.data / "clmbr_features.pkl"
+        return path if path.exists() else None
+
     def labels(self, task: str):
         from ehrgraph.data.omop_labels import rebuild_task_labels
 

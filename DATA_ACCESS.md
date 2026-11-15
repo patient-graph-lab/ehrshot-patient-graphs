@@ -23,3 +23,15 @@ We use the course's trimmed OMOP tables, a subset of Stanford's EHRSHOT dataset 
 Copies with outputs live in `notebooks/executed/`. They are added only through `scripts/publish_executed.py`. That script checks every output against the real patient IDs on your machine and removes local paths before saving. CI runs the same scan again on every pull request.
 
 Questions about these rules? Ask the team before going ahead.
+
+## CLMBR fingerprints for the trimmed data
+
+The trimmed tables carry no CLMBR fingerprints. If you have your OWN approved
+copy of the full EHRSHOT release, `scripts/export_clmbr_for_trimmed.py` writes
+the fingerprints for this project's stays into `data/omop/clmbr_features.pkl`,
+in the same format as the release file, so the trimmed pipeline can use them.
+
+That file is patient-level data derived from the full release. Keep it on your
+own machine, never commit it (it is gitignored and the data-guard hook blocks
+it) and never send it to a teammate who has not been approved for the full
+release themselves. Each person generates their own copy.
