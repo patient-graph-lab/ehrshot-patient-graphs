@@ -28,7 +28,7 @@ Questions about these rules? Ask the team before going ahead.
 
 The trimmed tables carry no CLMBR fingerprints. If you have your OWN approved
 copy of the full EHRSHOT release, `scripts/export_clmbr_for_trimmed.py` writes
-the fingerprints for this project's stays into `data/omop/clmbr_features.pkl`,
+the fingerprints for this project's stays into `data/clmbr/clmbr_features.pkl`,
 in the same format as the release file, so the trimmed pipeline can use them.
 
 That file is patient-level data derived from the full release. Keep it on your

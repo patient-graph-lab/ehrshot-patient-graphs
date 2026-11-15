@@ -2,7 +2,7 @@
 
 The trimmed tables carry no fingerprints. Someone with their OWN approved copy
 of the full EHRSHOT release can write the fingerprints for the stays this
-project uses into `data/omop/clmbr_features.pkl`, in exactly the format of the
+project uses into `data/clmbr/clmbr_features.pkl`, in exactly the format of the
 release's `features/clmbr_features.pkl` (dict with `patient_ids`,
 `labeling_time`, `data_matrix`). Everything that already reads that file
 (`load_clmbr_features`, `task_graphs_from_labels(clmbr_path=...)`) then works on
@@ -54,14 +54,16 @@ def subset_clmbr(obj: dict, keep: set[tuple]) -> dict:
     }
 
 
-def export_for_trimmed(assets: Path, trimmed_root: Path, tasks: list[str]) -> dict:
-    """Write `<trimmed_root>/clmbr_features.pkl`. Returns aggregate counts only."""
+def export_for_trimmed(assets: Path, trimmed_root: Path, out: Path, tasks: list[str]) -> dict:
+    """Write the fingerprints for `tasks` to `out` (normally
+    data/clmbr/clmbr_features.pkl). Returns aggregate counts only."""
     person_ids = {int(p) for p in pd.read_csv(Path(trimmed_root) / "person.csv")["person_id"]}
     keep = official_keys(assets, tasks, person_ids)
     with open(Path(assets) / "features" / "clmbr_features.pkl", "rb") as f:
         obj = pickle.load(f)
     sub = subset_clmbr(obj, keep)
-    out = Path(trimmed_root) / FILENAME
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "wb") as f:
         pickle.dump(sub, f, protocol=pickle.HIGHEST_PROTOCOL)
     return {

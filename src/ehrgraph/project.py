@@ -66,11 +66,22 @@ class Project:
         return OmopDatabase(self.tables, codes="source")
 
     @property
+    def home(self) -> Path:
+        """The repo's gitignored data folder; derived files live here."""
+        return self.root / "data"
+
+    @property
     def clmbr_path(self):
-        """The local CLMBR fingerprints for the trimmed data, or None if this
+        """Local CLMBR fingerprints for the trimmed stays, or None if this
         machine has not generated them (see ehrgraph.data.clmbr_export)."""
-        path = self.data / "clmbr_features.pkl"
+        path = self.home / "clmbr" / "clmbr_features.pkl"
         return path if path.exists() else None
+
+    def embeddings_dir(self, task: str) -> Path:
+        return self.home / "embeddings" / task
+
+    def splits_path(self, task: str, seed: int = 0) -> Path:
+        return self.home / "splits" / f"{task}_seed{seed}.npz"
 
     def labels(self, task: str):
         from ehrgraph.data.omop_labels import rebuild_task_labels
