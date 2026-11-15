@@ -302,3 +302,10 @@ Coding era check: only 3 of 18,698 long-stay safe links and 6 of 10,535 hyperten
 **Verification:** `pytest` 142 passed, `ruff` clean, notebooks 07, 08, 10, 11 executed end-to-end on real data and 09 on CSVs, finding numbers cross-checked against CSVs, all executed notebooks passed exact privacy scan.
 
 **Follow-ups / open questions:** Teammates should check whether their course download includes concept.csv (without it, concepts show as IDs rather than names). Teammates request their own full-release access before Project 2. Project 1 report (#19) and submission (#20) remain.
+
+## 2026-11-15 Phase 1-5 on the trimmed data, five seeds, held-out test
+
+**What:** patient-level splits, five embeddings x five models x honest/leaky/random, five development seeds, one test-set run with patient bootstrap and a temporal check. CLMBR vectors derived locally from the full release.
+**Files:** `src/ehrgraph/eval/splits.py`, `gnn/{models,train,experiment,extra_blocks}.py`, `data/{derived,clmbr_export}.py`, `scripts/phase{2,4,5}_*.py`, `scripts/{seeded_run,final_test}.py`, `docs/phase5-results.md`.
+**Verification:** pytest 176 passed, ruff clean.
+**Open:** results summary in `docs/phase5-results.md`; the CLMBR-input graph-vs-random gap is unresolved; Ean's `gnn/` files were lint-fixed here and will conflict unless he rebases.
