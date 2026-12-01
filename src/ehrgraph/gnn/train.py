@@ -38,13 +38,23 @@ def standardize_on(x: np.ndarray, fit_idx: np.ndarray) -> np.ndarray:
 
 
 def fit_predict(
-    name: str, x: np.ndarray, y: np.ndarray, edge_index: np.ndarray, train_idx: np.ndarray, seed=0
+    name: str,
+    x: np.ndarray,
+    y: np.ndarray,
+    edge_index: np.ndarray,
+    train_idx: np.ndarray,
+    seed=0,
+    scale_idx: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Scores for EVERY node from a model trained on `train_idx` labels only."""
+    """Scores for EVERY node from a model trained on `train_idx` labels only.
+
+    `scale_idx`: nodes whose FEATURES set the standardisation (default: `train_idx`).
+    The few-shot runs pass the whole training pool here, because ten labelled nodes
+    cannot give a stable mean and spread; no label of a non-training node is read."""
     import torch
 
     torch.manual_seed(seed)
-    xs = torch.from_numpy(standardize_on(x, train_idx))
+    xs = torch.from_numpy(standardize_on(x, train_idx if scale_idx is None else scale_idx))
     ei = torch.from_numpy(edge_index.astype(np.int64))
     yt = torch.from_numpy(y.astype(np.float32))
     tr = torch.from_numpy(train_idx)

@@ -309,3 +309,11 @@ Coding era check: only 3 of 18,698 long-stay safe links and 6 of 10,535 hyperten
 **Files:** `src/ehrgraph/eval/splits.py`, `gnn/{models,train,experiment,extra_blocks}.py`, `data/{derived,clmbr_export}.py`, `scripts/phase{2,4,5}_*.py`, `scripts/{seeded_run,final_test}.py`, `docs/phase5-results.md`.
 **Verification:** pytest 176 passed, ruff clean.
 **Open:** results summary in `docs/phase5-results.md`; the CLMBR-input graph-vs-random gap is unresolved; Ean's `gnn/` files were lint-fixed here and will conflict unless he rebases.
+
+
+## 2026-11-30 Sharing Phase 5 in the notebook format; few-shot and no-links control
+
+**What:** Phase 5 results are now a numbered notebook (18) with a privacy-scanned executed copy and summary tables in `results/aggregate/prediction_dev.csv`. Added the missing control (a no-links MLP twin, `gnn/models.py`) and a few-shot run (5, 10, 20, 50 labelled stays per class, same hyperparameters, `gnn/fewshot.py`, `scripts/phase6_fewshot.py`); notebook 19 reads it. Library code for the comparisons is `eval/phase5.py`.
+**Findings so far (dev folds, 5 seeds):** cheating helps blood pressure strongly and long stay not at all; with honest CLMBR the link-reading models still gain 0.04 to 0.08 on blood pressure (a leak through links alone), not confirmed on the held-out run; GraphSAGE ignores a random network (so its edge over logistic regression is probably not from the links). See notebook 18.
+**Open:** few-shot and MLP-twin results (notebook 19); the pilot dose-response results are local only (`results/pilot/`), not yet in the frozen schema.
+\n

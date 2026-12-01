@@ -64,4 +64,4 @@ def test_metrics_perfect_and_unknown_model():
     m = metrics(y, np.array([0.1, 0.2, 0.8, 0.9]), 0.5)
     assert m["auroc"] == 1.0 and m["auprc"] == 1.0 and m["f1"] == 1.0
     with pytest.raises(ValueError):
-        build_model("mlp", 3)
+        build_model("transformer", 3)
