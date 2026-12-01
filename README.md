@@ -4,7 +4,7 @@ Patient similarity networks and information leakage in EHRSHOT.
 
 Web Search and Data Mining (WSDM) conference 
 
-Sanjay Malla, Quade Leonard, Ean Stedham.
+Sanjay Malla, Quade Leonard, Ian Stedham.
 
 ![CI](https://github.com/patient-graph-lab/ehrshot-patient-graphs/actions/workflows/ci.yml/badge.svg?branch=trimmed-dataset)
 
