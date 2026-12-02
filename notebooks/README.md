@@ -18,7 +18,7 @@ These read the per-fold scores the training scripts write locally to `results/ph
 | # | Notebook | What it does | Needs |
 |---|---|---|---|
 | 18 | `18_models_on_saved_inputs` | Five models on the saved inputs: best input, does cheating show up, honest vs random network, held-out test | `scripts/phase4_models.py`, `seeded_run.py`, `final_test.py` |
-| 19 | `19_few_shot` | The same models with only 5 to 50 labelled stays per class, and a no-links MLP twin of every network model | `scripts/phase6_fewshot.py` (a few hours on 8 CPU cores) |
+| 19 | `19_few_shot` | The same models with only 5 to 50 labelled stays per class, and a no-links MLP twin of every network model (CLMBR cut to 64 numbers) | `scripts/phase6_fewshot.py` (about 3 hours on 8 CPU cores) |
 
 Numbers 11 to 17 (node2vec tuning, node features, linear baselines, GraphSAGE, GAT, GCN, comparison) are on the `node-embeddings` branch; they use a different set of saved inputs (`gnn_inputs_<task>.pt`), so their numbers are not directly comparable with 18 and 19 until the two pipelines are merged.
 

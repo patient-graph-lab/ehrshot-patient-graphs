@@ -317,3 +317,9 @@ Coding era check: only 3 of 18,698 long-stay safe links and 6 of 10,535 hyperten
 **Findings so far (dev folds, 5 seeds):** cheating helps blood pressure strongly and long stay not at all; with honest CLMBR the link-reading models still gain 0.04 to 0.08 on blood pressure (a leak through links alone), not confirmed on the held-out run; GraphSAGE ignores a random network (so its edge over logistic regression is probably not from the links). See notebook 18.
 **Open:** few-shot and MLP-twin results (notebook 19); the pilot dose-response results are local only (`results/pilot/`), not yet in the frozen schema.
 \n
+
+## 2026-12-02 Few-shot and the no-links twin finished (notebook 19)
+
+**What:** 5 seeds, k = 5, 10, 20, 50 labelled stays per class plus an all-labels reference, honest / cheating / random network, CLMBR (cut to 64 numbers, because 769 made one GCN training take over a minute here) and the diagnosis summary, five models and the no-links MLP. Notebook 19 and `results/aggregate/prediction_fewshot.csv`.
+**Findings:** the network does not beat its no-links twin at any label budget (best +0.010 to +0.012 for GraphSAGE on CLMBR at 20 per class; worse than the MLP with all labels). A leak travels through the links too (blood pressure, CLMBR: +0.07 with all labels, 0 for the MLP) but the large leak is in the stay's own diagnoses (MLP +0.09 to +0.19).
+**Notes:** sleep suspended the runs for hours once; a sleep inhibitor held for the rest. The 769-number CLMBR has no MLP twin yet.

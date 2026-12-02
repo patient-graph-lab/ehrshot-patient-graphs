@@ -80,7 +80,7 @@ Names are `snake_case`, outcome-neutral (`positive`/`negative`, never task-speci
 
 ## Changes
 
-- **Nov 30 2026, no schema change:** `prediction_dev.csv` and `prediction_fewshot.csv` (Project 2, notebooks 18 and 19; `scripts/write_prediction_aggregate.py`). Metrics `auroc` and `auprc`. The model, input and label budget are appended to `graph_variant` (`<base>_<input>_<model>_<full|k5|k10|k20|k50>`), `condition` is `safe` / `leaky` / `null_model` for the honest / cheating / random network (graph-free models are written under `safe`). `value` is the mean over seeds of the per-seed fold mean; `ci_low` / `ci_high` are the **lowest and highest seed** (a range over 5 seeds, not a percentile interval).
+- **Nov 30 2026, no schema change:** `prediction_dev.csv` and `prediction_fewshot.csv` (Project 2, notebooks 18 and 19; `scripts/write_prediction_aggregate.py`). Metrics `auroc` and `auprc`. The model, input and label budget are appended to `graph_variant` (`<base>_<input>_<model>_<full|k5|k10|k20|k50>`), `condition` is `safe` / `leaky` / `null_model` for the honest / cheating / random network (graph-free models are written under `safe`). `value` is the mean over seeds of the per-seed fold mean; `ci_low` / `ci_high` are the **lowest and highest seed** (a range over 5 seeds, not a percentile interval). In `prediction_fewshot.csv` the input `clmbr64` is CLMBR cut to 64 numbers by PCA (notebook 19); `clmbr` in `prediction_dev.csv` is the full 769 numbers.
 
 - **Oct 16 2026, no schema change:** Project 1 notebooks simplified to 01–06 on the trimmed course tables only. `robustness_checks.csv` replaced by `checks.csv` (no official-label rows); new `spreading.csv`.
 

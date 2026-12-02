@@ -67,7 +67,9 @@ def fit_predict(
     for _ in range(HPARAMS["epochs"]):
         model.train()
         opt.zero_grad()
-        loss = loss_fn(model(xs, ei)[tr], yt[tr])
+        # models that read no edge only need the labelled rows during training
+        out = model(xs[tr], ei) if name in ("lr", "mlp") else model(xs, ei)[tr]
+        loss = loss_fn(out, yt[tr])
         loss.backward()
         opt.step()
     model.eval()
