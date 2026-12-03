@@ -55,3 +55,19 @@ def reseed_walk_blocks(bundle: dict, seed: int) -> dict:
             new[name] = node2vec_block(g, nodes, p=p_, q=q_, seed=seed, name=name, **N2V)
         out[cond] = new
     return out
+
+
+CLMBR_DIM = 64
+
+
+def features(cblocks: dict, emb: str):
+    """The input matrix for one feature set; None if the block is not saved.
+    `clmbr64` is CLMBR cut to 64 numbers by PCA over all stays (no labels), as wide as the
+    diagnosis summary; the full 769 numbers make one GCN training take over a minute."""
+    if emb != "clmbr64":
+        return cblocks[emb].values if emb in cblocks else None
+    if "clmbr" not in cblocks:
+        return None
+    from sklearn.decomposition import PCA
+
+    return PCA(CLMBR_DIM, random_state=0).fit_transform(cblocks["clmbr"].values).astype("float32")

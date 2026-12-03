@@ -25,6 +25,9 @@ CONDITIONS = {
     "leaky_only_edges",
     "raw_codes",
     "snomed_harmonized",
+    "contrast",
+    "dose_response",
+    "homophily_slope",
 }
 
 

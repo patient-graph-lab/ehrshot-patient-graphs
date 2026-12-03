@@ -1,0 +1,13 @@
+task,condition,graph_variant,metric,value,ci_low,ci_high,seed
+guo_los,homophily_slope,all_networks__k0,slope_of_gain_on_homophily,0.2349829562630815,0.1990311410052534,0.2687252359579209,
+guo_los,homophily_slope,real_networks__k0,slope_of_gain_on_homophily,-0.081592460040504,-0.2084808448704003,-0.0071507491591888,
+guo_los,homophily_slope,honest_only__k0,slope_of_gain_on_homophily,-0.0861090248093587,-0.4688195753349264,0.0238143447117745,
+guo_los,homophily_slope,all_networks__k20,slope_of_gain_on_homophily,0.1944622419717944,0.1588029439389967,0.2270897359043763,
+guo_los,homophily_slope,real_networks__k20,slope_of_gain_on_homophily,-0.2757255814195792,-0.5709576686985381,-0.1201708109538136,
+guo_los,homophily_slope,honest_only__k20,slope_of_gain_on_homophily,-0.3185614077780594,-1.0523437094748105,-0.0735635605554062,
+new_hypertension,homophily_slope,all_networks__k0,slope_of_gain_on_homophily,0.1725871643553624,0.1290485390807819,0.2231353974679524,
+new_hypertension,homophily_slope,real_networks__k0,slope_of_gain_on_homophily,0.0421658101086985,-0.0375862159290755,0.1112316651466027,
+new_hypertension,homophily_slope,honest_only__k0,slope_of_gain_on_homophily,0.0037351961559127,-0.0161367458412514,0.038397451002723,
+new_hypertension,homophily_slope,all_networks__k20,slope_of_gain_on_homophily,0.1467878802468158,0.103951942376057,0.2023247410019393,
+new_hypertension,homophily_slope,real_networks__k20,slope_of_gain_on_homophily,-0.004916374305397,-0.0668849865166862,0.0519332238620582,
+new_hypertension,homophily_slope,honest_only__k20,slope_of_gain_on_homophily,-0.0392541880894184,-0.0531962654768384,-0.0320131518026097,

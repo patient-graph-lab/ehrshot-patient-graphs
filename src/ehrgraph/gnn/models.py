@@ -18,7 +18,7 @@ from __future__ import annotations
 ARCHITECTURES = ("lr", "sgc", "gcn", "sage", "gat")
 #: Controls that are not part of the five-model grid: the no-graph twin of the GNNs
 #: (same two layers, hidden size and dropout, but it never reads an edge).
-CONTROLS = ("mlp",)
+CONTROLS = ("mlp", "lp")
 
 
 def build_model(name: str, in_dim: int, hidden: int = 64, dropout: float = 0.5, heads: int = 4):

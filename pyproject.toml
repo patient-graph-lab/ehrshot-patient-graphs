@@ -35,6 +35,11 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# the Colab notebook is pasted into a fresh runtime: imports sit where they are first needed
+"scripts/cloud/*.ipynb" = ["E402", "E501", "E401", "I001"]
+"scripts/cloud/make_notebook.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
