@@ -1,0 +1,7 @@
+\section{Introduction}
+
+A patient similarity network connects hospital stays whose records look alike, so that a model can borrow information from similar patients. In Project~1 we built such networks from EHRSHOT~\cite{wornow2023ehrshot} and found that connected stays share outcomes far more often than chance. Whether that structure helps a \emph{model} is a different question, and it has a trap: a network built with information recorded after the prediction time can look informative only because it has already seen the answer.
+
+We ask three questions. First, does a leakage-safe patient network improve a graph model over the same model with no links? Second, how much does leakage inflate the apparent benefit, and through which route? Third, is the effect the same for all patients, in particular by sex and ethnicity?
+
+A population graph often fails to beat simple baselines~\cite{mueller2024population}. What is new here is the controlled setting: a no-links twin of every graph model, a random-network control, a time-respecting network that cannot hand a stay information from its own future, and an explicit separation of the routes by which leakage enters.

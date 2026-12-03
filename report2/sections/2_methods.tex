@@ -1,0 +1,16 @@
+\section{Methods}
+
+\paragraph{Data and tasks.} We use the course's trimmed OMOP tables of EHRSHOT: long stay (6,998 stays, 25\% positive) and new high blood pressure (3,511 stays, 12.8\% positive). A node is one hospital stay at its prediction time. A patient can have several stays, so all of a patient's stays go to the same side of every split. The held-out test set is a fixed 20\% of patients.
+
+\paragraph{Networks.} Each stay is described by the diagnoses recorded for the patient, weighted by how rare they are (TF-IDF), and linked to its most similar stays (mutual 10 nearest neighbours, cosine similarity). We build:
+\emph{honest}, from diagnoses before each stay's own prediction time (as in Project~1);
+\emph{time-respecting honest}, the same links but kept only if the sending stay is not later than the receiving stay, so no stay receives information recorded after its own prediction time (the primary network);
+\emph{cross-patient only}, honest links without links between stays of the same patient;
+\emph{cheating}, from each patient's whole record;
+and \emph{random}, the honest network rewired at random keeping every stay's number of links, with a new rewiring for every seed.
+
+\paragraph{Models and inputs.} The inputs are CLMBR fingerprints cut to 64 numbers (honest by construction) and a 64-number summary of the diagnosis list, which can carry a leak. Models are logistic regression, an MLP, SGC, GCN, GraphSAGE and label propagation. The \emph{MLP is the no-links twin}: the same layers, but it never reads a link, so any difference to GraphSAGE or GCN is what the links add.
+
+\paragraph{Protocol.} Hyperparameters were tuned once on the honest network at two label budgets and frozen for every network. Models are trained with 5, 10, 20 or 50 labelled stays per class, or with all training labels, using the same labelled stays for every model within a seed. The primary block uses 20 seeds, the others 5.
+
+\paragraph{Pre-registered endpoint.} Fixed before the confirmatory run: GraphSAGE on the time-respecting honest network minus the MLP, on long stay with CLMBR, pooled over the four label budgets. A result \emph{helps} only if its 95\% interval excludes zero and the mean is at least $+0.01$ AUROC; it shows \emph{no benefit of 0.01 or more} only if the whole interval lies within $\pm0.01$; otherwise it is \emph{inconclusive}. The endpoint was chosen after seeing exploratory development-fold results, which the plan states. Intervals come from a two-level bootstrap: seeds and test patients are both resampled. The training was run on a temporary cloud GPU session using derived arrays only, with nothing kept afterwards.

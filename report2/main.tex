@@ -1,0 +1,43 @@
+% Project 2 report draft -- CIS 4930 / CAI 5155. Two-column layout like Project 1.
+% Every number comes from docs/project2-results.md and results/aggregate/cloud_*.csv.
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.75in,columnsep=0.3in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}{../results/aggregate/figures/}}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+\title{When Does a Patient Network Help, and When Is It Just Leaking?\\
+Controlled Comparisons of Graph Models on EHRSHOT}
+\author{Sanjay Malla \and Quade Leonard \and Ian Stedham}
+\date{CIS 4930 / CAI 5155 Network Analysis and Machine Learning with Graphs\\
+University of South Florida, Fall 2026}
+
+\begin{document}
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \input{sections/abstract}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\input{sections/1_introduction}
+\input{sections/2_methods}
+\input{sections/3_results}
+\input{sections/4_discussion}
+\input{sections/5_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,47 @@
+\section{Results}
+All differences are test-set AUROC, ``A minus B'', pooled over the label budgets 5, 10, 20 and 50 per class unless a budget is named. Intervals are 95\% two-level bootstrap intervals.
+
+\subsection{The primary endpoint}
+GraphSAGE on the time-respecting honest network minus the MLP is $+0.007$ on long stay (interval $-0.004$ to $+0.018$) and $+0.018$ on blood pressure ($-0.005$ to $+0.042$). Both are inconclusive: neither a benefit nor ``no benefit of 0.01 or more'' can be claimed. By label budget (Figure~\ref{fig:budget}), the only clear gain is at 5 labelled stays per class on long stay ($+0.025$, interval $+0.008$ to $+0.043$); at 20 per class it is $+0.004$; with all labels GraphSAGE is clearly \emph{worse} than the MLP ($-0.070$), as is GCN ($-0.079$). With all labels the network models trail the MLP on long stay for every input we tried (CLMBR 64, the 769-number CLMBR, the diagnosis summary).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{20_primary_by_budget.png}
+\caption{The primary contrast by label budget (GraphSAGE on the time-respecting honest network minus the MLP). Shaded: $\pm0.01$. The network helps a little when labels are scarcest and hurts when they are plentiful.}
+\label{fig:budget}
+\end{figure}
+
+\subsection{The standard honest network overstates the benefit}
+With the Project~1 honest network GraphSAGE beats the MLP by $+0.026$ on long stay (interval $+0.013$ to $+0.036$) and $+0.029$ on blood pressure. Limiting links to earlier-to-later direction removes about three quarters of the long-stay gain: the difference between the two networks is $+0.019$ ($+0.012$ to $+0.026$, Figure~\ref{fig:forest}). A network of cross-patient links only shows the same gain ($+0.021$), so the effect is not specific to a stay seeing its own later record; links to \emph{other} patients' later stays do the same. Because the forward-only restriction also removes about half the links, we compare with a time-respecting \emph{random} network: real links beat random ones ($+0.025$ on long stay, $+0.027$ on blood pressure), so the real structure is informative, but not more informative than no links. Random links hurt: GCN with real links beats GCN with random links by $+0.071$ (and $+0.175$ with all labels), so ``honest beats random'' mostly says random is harmful.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{20_standard_vs_time_respecting.png}
+\caption{GraphSAGE on CLMBR inputs. The standard honest network clearly beats the MLP, but most of the gain disappears when links carry information only from earlier to later stays. Real links beat random ones but not the no-links twin.}
+\label{fig:forest}
+\end{figure*}
+
+\subsection{Two routes of leakage}
+On blood pressure the leak is overwhelmingly in the stay's own diagnoses: an MLP given the whole record gains $+0.134$ ($+0.082$ to $+0.187$; $+0.190$ with all labels). On long stay that route is absent ($+0.009$, inconclusive), but a small leak is detectable through the links alone: the cheating network with honest CLMBR features adds $+0.024$ ($+0.010$ to $+0.035$; Figure~\ref{fig:routes}). Even with the leak open, the network adds nothing beyond what the leaky features already give the MLP (blood pressure, $-0.025$, inconclusive).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{20_leak_routes.png}
+\caption{Leakage by route. Own diagnoses dominate on blood pressure; links alone leak a little on long stay.}
+\label{fig:routes}
+\end{figure}
+
+\subsection{Dose-response and the outcome's horizon}
+In exploratory development-fold runs (3 seeds), we let in 0, 30, 90, 365 days of the future, or all of it (Figure~\ref{fig:dose}). On blood pressure the leak through a stay's own diagnoses is \emph{not} monotone: the MLP's AUROC goes from 0.59 (honest) to 0.62, 0.69, \textbf{0.85} (365 days) and falls back to 0.73 when the whole future is allowed. The peak sits at the outcome's one-year horizon; far-future codes dilute it. The link-only gain roughly doubles at 365 days ($+0.025$ to $+0.053$). Long stay is flat.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{20_dose_response.png}
+\caption{Blood pressure, 20 labelled stays per class: how much future is let in. Exploratory (development folds, 3 seeds).}
+\label{fig:dose}
+\end{figure}
+
+\subsection{Homophily, the inductive check and subgroups}
+Across 11 ways of building the network, the slope of the gain on class-insensitive homophily is positive when random networks are included, but that is an artefact (they have homophily 0 and always hurt). Among real networks it is zero or negative (long stay $-0.08$ with all labels, $-0.28$ at 20 per class). A rebuilt, inductive set-up (training network from development stays only, test stays attached at scoring) gives GraphSAGE $+0.018$ over the MLP on long stay ($+0.006$ to $+0.028$) and is no worse than the transductive one, so the set-up is not why the primary result is weak.
+
+By sex and ethnicity, the effects are similar across groups: the primary contrast differs by $+0.020$ between women and men on long stay (interval $-0.000$ to $+0.040$), $+0.008$ on blood pressure, and $+0.003$ between Hispanic and non-Hispanic patients. One of 24 between-group intervals excludes zero, about what chance gives. Groups are small (about 45 positive stays per sex on blood pressure), so ``no detectable difference'' is not ``no difference''; Hispanic patients on blood pressure (17 positive stays) and race could not be analysed.
