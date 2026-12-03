@@ -21,6 +21,7 @@ These read the per-fold scores the training scripts write locally to `results/ph
 | 19 | `19_few_shot` | The same models with only 5 to 50 labelled stays per class, and a no-links MLP twin of every network model (CLMBR cut to 64 numbers) | `scripts/phase6_fewshot.py` (about 3 hours on 8 CPU cores) |
 
 | 20 | `20_cloud_results` | The confirmatory run on a temporary GPU: primary endpoint, time-respecting vs standard honest networks, random-network controls, routes of leakage, dose-response, homophily, the inductive check | `results/cloud/analysis/` (from `scripts/analyze_cloud*.py`) |
+| 21 | `21_subgroups` | The key contrasts within sex and ethnicity groups of the test patients, with the difference between groups | `results/cloud/analysis/strata.csv` (from `scripts/analyze_strata.py`) |
 
 Numbers 11 to 17 (node2vec tuning, node features, linear baselines, GraphSAGE, GAT, GCN, comparison) are on the `node-embeddings` branch; they use a different set of saved inputs (`gnn_inputs_<task>.pt`), so their numbers are not directly comparable with 18 and 19 until the two pipelines are merged.
 

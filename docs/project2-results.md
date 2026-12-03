@@ -1,6 +1,6 @@
 # Project 2 results (held-out test, cloud GPU run)
 
-Status: results of the run governed by `docs/project2-analysis-plan.md` and `docs/cloud-run-plan.md`, both committed before the run. Numbers are test-set AUROC differences (A minus B), the mean over seeds and over the label budgets 5, 10, 20 and 50 labelled stays per class (**pooled**) unless a budget is named, with a 95% **two-level bootstrap** interval over seeds and test patients. The decision follows the rule fixed in advance: *helps* only if the interval excludes 0 and the mean is at least +0.01; *no benefit of 0.01 or more* only if the whole interval lies in ±0.01; otherwise *inconclusive*. Tables: `results/aggregate/cloud_*.csv`, notebook `notebooks/executed/20_cloud_results.ipynb`.
+Status: results of the run governed by `docs/project2-analysis-plan.md` and `docs/cloud-run-plan.md`, both committed before the run. Numbers are test-set AUROC differences (A minus B), the mean over seeds and over the label budgets 5, 10, 20 and 50 labelled stays per class (**pooled**) unless a budget is named, with a 95% **two-level bootstrap** interval over seeds and test patients. The decision follows the rule fixed in advance: *helps* only if the interval excludes 0 and the mean is at least +0.01; *no benefit of 0.01 or more* only if the whole interval lies in ±0.01; otherwise *inconclusive*. Tables: `results/aggregate/cloud_*.csv`, notebooks `notebooks/executed/20_cloud_results.ipynb` and `21_subgroups.ipynb`.
 
 ## What was run
 
@@ -66,6 +66,20 @@ Across 11 ways of building the network, the slope of gain on class-insensitive h
 
 Rebuilding the training network from development stays only and attaching test stays at scoring, GraphSAGE minus MLP is **+0.018** on long stay (interval +0.006 to +0.028, meets the "helps" rule) and +0.003 on blood pressure (inconclusive); inductive minus transductive is +0.009 [+0.002, +0.017]. So the transductive set-up is **not** the reason for the weak primary result. Here the inputs also differ slightly (CLMBR refit on development stays), and the inductive "helps" is a secondary analysis, so it does not override the inconclusive primary.
 
+## 8. Sex and ethnicity (held-out test patients; notebook 21)
+
+The key contrasts were repeated within each group, with patients resampled within each group. A group was analysed only with at least 20 test patients and at least 30 positive and 30 negative test stays: long stay by sex (women 415 patients, men 331) and by ethnicity (Hispanic 125, not Hispanic 595); blood pressure by sex (women 280 patients with 45 positive stays, men 159 with 46). Not analysed: Hispanic patients on blood pressure (64 patients, only 17 positive stays), the "other or unknown" ethnicity bucket, and race (groups too small).
+
+| Contrast (pooled over budgets) | Group A | Group B | A minus B (interval) |
+|---|---|---|---|
+| Primary (GraphSAGE time-respecting honest minus MLP), long stay, sex | women +0.014 | men −0.006 | +0.020 (−0.000 to +0.040) |
+| same, blood pressure, sex | women +0.017 | men +0.009 | +0.008 (−0.038 to +0.050) |
+| same, long stay, ethnicity | Hispanic +0.010 | not Hispanic +0.007 | +0.003 (−0.018 to +0.028) |
+| Leak through the links, long stay, sex | women +0.026 | men +0.015 | +0.010 (−0.019 to +0.041) |
+| Leak through own diagnoses, blood pressure, sex | women +0.122 | men +0.155 | −0.033 (−0.147 to +0.073) |
+
+**No clear subgroup differences.** Of 24 between-group comparisons, one has an interval excluding zero: on blood pressure with all labels, the link-route leak is −0.021 in women and +0.078 in men (difference −0.099, interval −0.202 to −0.011). With 24 comparisons that is about what chance alone gives, and each sex has only about 45 positive stays, so it is a lead, not a finding. The main conclusions hold in each group we could analyse, within the limits of small groups; "no detectable difference" is not "no difference".
+
 ## What we can claim
 
 - With honest, time-respecting links, **no clear benefit** of a patient network over a no-links MLP of the same architecture, at any label budget except possibly the smallest (5 per class, long stay), and **clear harm with many labels**.
@@ -79,7 +93,7 @@ Rebuilding the training network from development stays only and attaching test s
 - That patient networks never help EHR prediction (two tasks, one dataset, one family of network construction).
 - A benefit or an equivalence at the primary endpoint (both intervals are inconclusive).
 - That the same-patient link route is the cause (the cross-patient-only network shows the same effect).
-- Anything about subgroups (sex and ethnicity are not analysed here) or about the official Stanford few-shot splits (not run).
+- Anything about race (groups too small), about groups with too few positive stays (Hispanic patients on blood pressure), or about the official Stanford few-shot splits (not run). Sex and ethnicity are analysed in section 8 with wide intervals.
 - That the dose-response peak is established (development folds, 3 seeds).
 
 ## Related work, and what is and is not new (two searches, not a literature review)

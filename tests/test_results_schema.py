@@ -28,6 +28,7 @@ CONDITIONS = {
     "contrast",
     "dose_response",
     "homophily_slope",
+    "stratum",
 }
 
 
