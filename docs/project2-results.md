@@ -82,6 +82,13 @@ Rebuilding the training network from development stays only and attaching test s
 - Anything about subgroups (sex and ethnicity are not analysed here) or about the official Stanford few-shot splits (not run).
 - That the dose-response peak is established (development folds, 3 seeds).
 
+## Related work, and what is and is not new (two searches, not a literature review)
+
+- **Not new: networks often fail to beat simple baselines.** Mueller et al., ["Are population graphs really as powerful as believed?"](https://arxiv.org/abs/2407.17219) (TMLR 2024), found simple baselines on par with graph learning on population-graph datasets. A comparative study on [brain-age regression](https://arxiv.org/pdf/2309.14816) found no graph construction beat an MLP with no edges. Our no-benefit-over-the-MLP result confirms this pattern in an EHR setting; it is not the novelty.
+- **Time-respecting message passing exists elsewhere.** A [friend-recommendation GNN paper](https://arxiv.org/pdf/2608.27413) restricts message passing to a temporal neighbourhood to avoid leakage from edges that did not yet exist. That idea is not ours; applying and *measuring* it for patient-similarity graphs is.
+- **The risk is visible in the literature.** An [LSTM-GNN on eICU](https://arxiv.org/pdf/2101.03940) builds a patient-similarity graph from diagnoses to predict length of stay; from the abstract-level description its edges do not appear to be time-filtered. We have not read it closely, so we do not claim it is leaky.
+- **What we did not find:** a paper that separates, with held-out test patients and many seeds, the routes by which leakage enters a patient-similarity graph (own diagnoses, links to later-dated stays, links to other patients) and shows how much of an apparent graph benefit disappears when links are made time-respecting. This is the candidate contribution. Before writing "first", check Google Scholar and the EHR-graph literature properly; our searches were two queries.
+
 ## Limits and what went wrong on the way
 
 Two tasks, one dataset, mutual 10-nearest-neighbour cosine networks, 64-number inputs, hyperparameters not saturated for three models, blood-pressure intervals wide (about 450 positive stays). The Colab T4 was used (an A100 was unavailable). **Bug found and fixed:** the random-network rewiring in the first cloud pass did nothing (it used the length of a 2-row array), so the first random-network cells equalled the honest network; they were dropped and rerun, and the rewiring now fails if more than 10% of links survive. The J1 tuning file mixed columns and one Chrome download limit blocked packs until the page was reloaded; none affected results.
