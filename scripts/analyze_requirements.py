@@ -154,7 +154,7 @@ def main():
         add(task, "req_class_balance", "test", "n_stays", float(len(y)))
         add(task, "req_class_balance", "test", "n_patients", float(len(upid)))
 
-    def paired(task, a, b, name):
+    def paired(task, a, b, name, metric="auroc", fn=roc_auc_score):
         y, pid, *_ = T[task]
         c = cells[cells.task == task]
         pa = c[(c.model == a[0]) & (c.net == a[1]) & (c.input == a[2]) & (c.tag == a[3])]
@@ -169,15 +169,12 @@ def main():
 
         def d(idx):
             return np.mean(
-                [
-                    roc_auc_score(y[idx], u[idx]) - roc_auc_score(y[idx], v[idx])
-                    for u, v in zip(sa, sb, strict=True)
-                ]
+                [fn(y[idx], u[idx]) - fn(y[idx], v[idx]) for u, v in zip(sa, sb, strict=True)]
             )
 
         est = d(np.arange(len(y)))
         lo, hi = boot_ci(d, by, upid, rng, 200)
-        add(task, "req_paired", name, "auroc_difference", est, lo, hi)
+        add(task, "req_paired", name, f"{metric}_difference", est, lo, hi)
 
     P = [
         (
@@ -251,9 +248,38 @@ def main():
             ("trsage_nodecay", "honest_tr", "clmbr64", "nodecay"),
         ),
     ]
+    P += [
+        (
+            "GCN minus MLP (time-respecting)",
+            ("gcn", "honest_tr", "clmbr64", ""),
+            ("mlp", "none", "clmbr64", ""),
+        ),
+        (
+            "GraphSAGE minus MLP (time-respecting)",
+            ("sage", "honest_tr", "clmbr64", ""),
+            ("mlp", "none", "clmbr64", ""),
+        ),
+        (
+            "GAT minus MLP (time-respecting)",
+            ("gat", "honest_tr", "clmbr64", ""),
+            ("mlp", "none", "clmbr64", ""),
+        ),
+        (
+            "TR-SAGE minus GCN (time-respecting)",
+            ("trsage", "honest_tr", "clmbr64", ""),
+            ("gcn", "honest_tr", "clmbr64", ""),
+        ),
+        (
+            "TR-SAGE minus GAT (time-respecting)",
+            ("trsage", "honest_tr", "clmbr64", ""),
+            ("gat", "honest_tr", "clmbr64", ""),
+        ),
+    ]
     for task in TASKS:
         for name, a, b in P:
             paired(task, a, b, name)
+        for name, a, b in P[:5]:
+            paired(task, a, b, name, "auprc", average_precision_score)
 
     # ---- subgroups (sex, age bands) for the main models
     main = [

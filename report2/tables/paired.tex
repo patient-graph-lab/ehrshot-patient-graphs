@@ -2,16 +2,19 @@
 \toprule
 Paired difference in AUROC (A minus B) & Long stay & Blood pressure \\
 \midrule
-GraphSAGE minus MLP (honest) & +0.006 [-0.006, +0.019] & -0.011 [-0.055, +0.032] \\
-GCN minus MLP (honest) & -0.022 [-0.041, +0.002] & -0.044 [-0.100, +0.010] \\
-GAT minus MLP (honest) & -0.021 [-0.043, +0.005] & -0.026 [-0.071, +0.033] \\
-TR-SAGE minus MLP & +0.005 [-0.004, +0.016] & -0.017 [-0.052, +0.017] \\
-TR-SAGE minus GraphSAGE (honest) & -0.001 [-0.013, +0.010] & -0.006 [-0.036, +0.020] \\
-TR-SAGE minus GCN (honest) & +0.027 [+0.007, +0.043]$^{*}$ & +0.027 [-0.021, +0.074] \\
-TR-SAGE minus GAT (honest) & +0.026 [+0.008, +0.044]$^{*}$ & +0.009 [-0.041, +0.053] \\
-TR-SAGE real minus random links & +0.010 [+0.001, +0.020]$^{*}$ & +0.002 [-0.038, +0.043] \\
-GraphSAGE real minus random links & +0.012 [-0.002, +0.024] & +0.011 [-0.028, +0.044] \\
-GCN real minus random links & +0.092 [+0.066, +0.113]$^{*}$ & +0.039 [-0.029, +0.102] \\
-GAT real minus random links & +0.109 [+0.087, +0.129]$^{*}$ & +0.069 [+0.009, +0.128]$^{*}$ \\
+GraphSAGE minus MLP (honest) & +0.006 [-0.004, +0.018] & -0.011 [-0.058, +0.031] \\
+GCN minus MLP (honest) & -0.022 [-0.046, -0.001]$^{*}$ & -0.044 [-0.102, +0.014] \\
+GAT minus MLP (honest) & -0.021 [-0.042, -0.001]$^{*}$ & -0.026 [-0.078, +0.033] \\
+GraphSAGE minus MLP (time-respecting) & +0.003 [-0.006, +0.012] & -0.032 [-0.080, +0.016] \\
+GCN minus MLP (time-respecting) & -0.063 [-0.091, -0.043]$^{*}$ & -0.048 [-0.115, +0.002] \\
+GAT minus MLP (time-respecting) & -0.046 [-0.070, -0.026]$^{*}$ & -0.045 [-0.104, +0.002] \\
+TR-SAGE minus MLP & +0.005 [-0.003, +0.014] & -0.017 [-0.051, +0.018] \\
+TR-SAGE minus GraphSAGE (time-respecting) & +0.002 [-0.004, +0.008] & +0.015 [-0.005, +0.039] \\
+TR-SAGE minus GCN (time-respecting) & +0.068 [+0.044, +0.091]$^{*}$ & +0.030 [-0.019, +0.082] \\
+TR-SAGE minus GAT (time-respecting) & +0.051 [+0.032, +0.073]$^{*}$ & +0.028 [-0.012, +0.083] \\
+TR-SAGE real minus random links & +0.010 [+0.002, +0.021]$^{*}$ & +0.002 [-0.041, +0.042] \\
+GraphSAGE real minus random links & +0.012 [-0.001, +0.023] & +0.011 [-0.032, +0.057] \\
+GCN real minus random links & +0.092 [+0.070, +0.112]$^{*}$ & +0.039 [-0.023, +0.095] \\
+GAT real minus random links & +0.109 [+0.089, +0.132]$^{*}$ & +0.069 [+0.015, +0.123]$^{*}$ \\
 \bottomrule
 \end{tabular}

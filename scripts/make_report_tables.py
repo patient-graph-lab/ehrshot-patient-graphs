@@ -60,6 +60,9 @@ rows = [
     ("gcn", "honest"),
     ("sage", "honest"),
     ("gat", "honest"),
+    ("gcn", "honest_tr"),
+    ("sage", "honest_tr"),
+    ("gat", "honest_tr"),
     ("trsage", "honest_tr"),
 ]
 L = [
@@ -85,14 +88,24 @@ names = [
     "GraphSAGE minus MLP (honest)",
     "GCN minus MLP (honest)",
     "GAT minus MLP (honest)",
+    "GraphSAGE minus MLP (time-respecting)",
+    "GCN minus MLP (time-respecting)",
+    "GAT minus MLP (time-respecting)",
     "TR-SAGE minus MLP",
-    "TR-SAGE minus GraphSAGE (honest)",
-    "TR-SAGE minus GCN (honest)",
-    "TR-SAGE minus GAT (honest)",
+    "TR-SAGE minus GraphSAGE (time-respecting)",
+    "TR-SAGE minus GCN (time-respecting)",
+    "TR-SAGE minus GAT (time-respecting)",
     "TR-SAGE real minus random links",
     "GraphSAGE real minus random links",
     "GCN real minus random links",
     "GAT real minus random links",
+]
+APN = [
+    "GraphSAGE minus MLP (honest)",
+    "GCN minus MLP (honest)",
+    "GAT minus MLP (honest)",
+    "TR-SAGE minus MLP",
+    "TR-SAGE minus GraphSAGE (honest)",
 ]
 L = [
     "\\begin{tabular}{@{}l cc@{}}",
@@ -109,6 +122,23 @@ for n in names:
     L.append(f"{n} & {cs[0]} & {cs[1]} \\\\")
 L += ["\\bottomrule", "\\end{tabular}"]
 write("paired.tex", "\n".join(L))
+
+
+L = [
+    "\\begin{tabular}{@{}l cc@{}}",
+    "\\toprule",
+    "AUPRC difference (A minus B) & Long stay & Blood pressure \\\\",
+    "\\midrule",
+]
+for n in APN:
+    cs = []
+    for t in T:
+        r = val(t, "req_paired", n, "auprc_difference")
+        star = "$^{*}$" if (r.ci_low > 0 or r.ci_high < 0) else ""
+        cs.append(f"{r.value:+.3f} [{r.ci_low:+.3f}, {r.ci_high:+.3f}]{star}")
+    L.append(f"{n} & {cs[0]} & {cs[1]} \\\\")
+L += ["\\bottomrule", "\\end{tabular}"]
+write("paired_auprc.tex", "\n".join(L))
 
 
 # ---- ablations
@@ -181,7 +211,9 @@ feat = [
     ("clmbr64", "CLMBR (64)"),
     ("dx_honest", "Diagnoses only"),
     ("dx_demo", "Diagnoses + age, sex"),
+    ("dx_ctx", "Diagnoses + age, sex, prior use"),
     ("dx_clmbr", "Diagnoses + CLMBR"),
+    ("clmbr64_dev", "CLMBR, PCA on dev. only"),
 ]
 mods = [("lr", "none"), ("mlp", "none"), ("sage", "honest"), ("trsage", "honest_tr")]
 L = [

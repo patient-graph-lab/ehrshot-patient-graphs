@@ -52,7 +52,7 @@ ABL = [  # model ablations at the default setting A only; "x" = CLMBR 64
 INPUTS = ["clmbr64", "dx_honest", "dx_demo", "dx_clmbr"]
 FEAT_MODELS = [("lr", "none"), ("mlp", "none"), ("sage", "honest"), ("trsage", "honest_tr")]
 # parts: 0-3 core grid for clmbr64 (by task and half), 4-5 ablations, 6-7 feature sets
-PARTS = 8
+PARTS = 12  # 8-9: CLMBR PCA refit on development stays only; 10-11: diagnoses + context block
 
 
 def demo_block(p, task, nodes):
@@ -67,12 +67,30 @@ def demo_block(p, task, nodes):
     return np.c_[age, sex].astype(np.float32)
 
 
+def ctx_block(p, task, nodes):
+    """Age, sex and prior use from records before the prediction time (no labels, no future)."""
+    demo = demo_block(p, task, nodes)
+    when = {}
+    for i, (pid, t) in enumerate(nodes):
+        when.setdefault(int(pid), []).append((pd.Timestamp(t), i))
+    prior = np.zeros((len(nodes), 3), dtype=np.float32)
+    for lst in when.values():
+        lst.sort()
+        for j, (t, i) in enumerate(lst):
+            earlier = [u for u, _ in lst[:j]]
+            prior[i, 0] = len(earlier)
+            prior[i, 1] = sum((t - u).days <= 365 for u in earlier)
+            prior[i, 2] = min((t - earlier[-1]).days, 3650) if earlier else 3650
+    prior[:, 0] = np.log1p(prior[:, 0])
+    return np.c_[demo, prior]
+
+
 def run_part(part: int) -> None:
     p = setup()
     data = Data(p.home / "cloud_bundle")
     OUT.mkdir(parents=True, exist_ok=True)
     task = TASKS[part % 2]
-    kind = ["core0", "core1", "abl", "feat"][part // 2]
+    kind = ["core0", "core1", "abl", "feat", "dev", "ctx"][part // 2]
     path = OUT / f"part{part}.csv"
     done = set()
     if path.exists():
@@ -87,12 +105,26 @@ def run_part(part: int) -> None:
     }
     feats["dx_demo"] = np.c_[feats["dx_honest"], demo_block(p, task, nodes)]
     feats["dx_clmbr"] = np.c_[feats["dx_honest"], feats["clmbr64"]]
+    feats["clmbr64_dev"] = data.get(task, "clmbr64_dev")
+    feats["dx_ctx"] = np.c_[feats["dx_honest"], ctx_block(p, task, nodes)]
     jobs = []
     if kind in ("core0", "core1"):
         half = CORE[: len(CORE) // 2] if kind == "core0" else CORE[len(CORE) // 2 :]
         jobs = [(m, n, "clmbr64", {}, "", c) for m, n, _ in half for c in CFGS]
     elif kind == "abl":
         jobs = [(m, n, "clmbr64", hp, tag, "A") for m, n, _, hp, tag in ABL]
+    elif kind == "dev":
+        main6 = [
+            ("lr", "none"),
+            ("mlp", "none"),
+            ("gcn", "honest"),
+            ("sage", "honest"),
+            ("gat", "honest"),
+            ("trsage", "honest_tr"),
+        ]
+        jobs = [(m, n, "clmbr64_dev", {}, "", c) for m, n in main6 for c in CFGS]
+    elif kind == "ctx":
+        jobs = [(m, n, "dx_ctx", {}, "", c) for m, n in FEAT_MODELS for c in CFGS]
     else:
         jobs = [(m, n, i, {}, "", c) for i in INPUTS[1:] for m, n in FEAT_MODELS for c in CFGS]
         jobs += [(m, n, "dx_honest", {}, "", c) for m, n in FEAT_MODELS for c in CFGS]

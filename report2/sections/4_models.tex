@@ -17,7 +17,7 @@ Messages travel only earlier $\to$ later, so a stay never reads a later stay's r
 \centering\footnotesize
 \caption{Hyperparameters for the compared models.}
 \label{tab:hp}
-\begin{tabular}{@{}ll@{}}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}ll@{}}
 \toprule
 Hidden units, layers & 64, 2 (1 and 3 in ablations) \\
 Optimiser, learning rate & Adam, 0.01 \\
@@ -26,5 +26,5 @@ Early stopping & validation AUROC, patience 25, 20--200 epochs \\
 Batch, seeds & full batch, seeds 0--4 \\
 GAT heads / SAGE aggregator & 4 / mean (1, 2, 8 and max, sum in ablations) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
