@@ -80,6 +80,20 @@ The key contrasts were repeated within each group, with patients resampled withi
 
 **No clear subgroup differences.** Of 24 between-group comparisons, one has an interval excluding zero: on blood pressure with all labels, the link-route leak is −0.021 in women and +0.078 in men (difference −0.099, interval −0.202 to −0.011). With 24 comparisons that is about what chance alone gives, and each sex has only about 45 positive stays, so it is a lead, not a finding. The main conclusions hold in each group we could analyse, within the limits of small groups; "no detectable difference" is not "no difference".
 
+## 9. Stanford's official few-shot splits (local CPU run; descriptive, not pre-registered)
+
+Labelled stays are the official EHRSHOT few-shot training sets (1 to 128 per class, 3 to 5 replicates each), mapped onto our stays by patient and prediction time (99.6% of the long-stay and 90% of the blood-pressure official stays exist in the trimmed tables; the rest were dropped). The test set is every stay of Stanford's official test patients (long stay 2,192 stays from 1,234 patients; blood pressure 1,158 stays from 713 patients), which differs from our own fixed test set. Frozen hyperparameters, CLMBR 64, intervals from a bootstrap over replicates and test patients. Pooled over 4 to 64 per class (25 runs), as the comparable range to section 1:
+
+| Contrast | Long stay | Blood pressure |
+|---|---|---|
+| GraphSAGE time-respecting minus MLP (primary contrast) | -0.006 [-0.020, +0.009] inconclusive | +0.023 [-0.002, +0.052] inconclusive |
+| GraphSAGE original honest minus MLP | +0.009 [-0.005, +0.024] inconclusive | +0.020 [-0.004, +0.044] inconclusive |
+| Original honest minus time-respecting | +0.015 [+0.004, +0.024] helps | -0.003 [-0.021, +0.016] inconclusive |
+| Time-respecting minus random time-respecting | +0.020 [+0.007, +0.033] helps | +0.024 [-0.002, +0.048] inconclusive |
+| GCN time-respecting minus MLP | -0.036 [-0.059, -0.015] | -0.022 [-0.060, +0.015] |
+
+On the official splits the pattern repeats: no clear benefit of the time-respecting network over the MLP, the standard honest network looks better than the time-respecting one on long stay, and with 128 labelled stays per class GraphSAGE is clearly worse than the MLP on long stay (-0.057 [-0.083, -0.030]). The one budget with a positive interval on blood pressure is 8 per class (+0.039 [+0.001, +0.079]), one of many comparisons. Our own cloud result of +0.025 at 5 per class on long stay does **not** reappear here (4 per class: +0.009 [-0.026, +0.044]), so that small-budget gain should be treated as fragile. The "helps" labels in the table apply the decision rule mechanically and mean only that the interval excludes 0 with a mean of at least +0.01; the GCN row is a clear negative that the three-outcome rule has no word for. Table: `results/aggregate/cloud_official_splits.csv`; script `scripts/phase9_official_splits.py`.
+
 ## What we can claim
 
 - With honest, time-respecting links, **no clear benefit** of a patient network over a no-links MLP of the same architecture, at any label budget except possibly the smallest (5 per class, long stay), and **clear harm with many labels**.
@@ -93,7 +107,7 @@ The key contrasts were repeated within each group, with patients resampled withi
 - That patient networks never help EHR prediction (two tasks, one dataset, one family of network construction).
 - A benefit or an equivalence at the primary endpoint (both intervals are inconclusive).
 - That the same-patient link route is the cause (the cross-patient-only network shows the same effect).
-- Anything about race (groups too small), about groups with too few positive stays (Hispanic patients on blood pressure), or about the official Stanford few-shot splits (not run). Sex and ethnicity are analysed in section 8 with wide intervals.
+- Anything about race (groups too small), about groups with too few positive stays (Hispanic patients on blood pressure), or generalisation beyond these two tasks (official splits are in section 9). Sex and ethnicity are analysed in section 8 with wide intervals.
 - That the dose-response peak is established (development folds, 3 seeds).
 
 ## Related work, and what is and is not new (two searches, not a literature review)

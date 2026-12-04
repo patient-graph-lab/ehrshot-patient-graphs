@@ -334,3 +334,7 @@ Coding era check: only 3 of 18,698 long-stay safe links and 6 of 10,535 hyperten
 ## 2026-12-03 Project 2 report draft
 
 `report2/` (main.tex, sections, references.bib, main.pdf): a 4-page two-column draft in the Project 1 layout, built from `docs/project2-results.md`; figures from `scripts/make_report_figures.py` (summary tables only). To do before submitting: confirm the full author list of the Mueller et al. reference, add the official-split and second-dataset caveats if wanted, and have a teammate read it.
+
+## 2026-12-04 Official few-shot splits and approval
+
+Ran the key contrasts on Stanford's official few-shot splits locally on CPU (`scripts/phase9_official_splits.py`; per-stay scores in gitignored `results/official/`; summary `results/aggregate/cloud_official_splits.csv`). No cloud use. `DATA_ACCESS.md` approval line now names Jason Fries as reported by Sanjay Malla; the link to the written approval is still to be added.

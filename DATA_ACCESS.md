@@ -34,7 +34,7 @@ Project data, **including data from a full-release copy and the CLMBR fingerprin
 4. **Bring back results only.** Download score tables and, if needed, per-stay scores to the team member's own machine. Per-stay scores stay local (`results/per_patient/`, gitignored), exactly like the data itself. Rules 2, 4 and 5 above are unchanged.
 5. **Log it.** Add a line to `docs/progress-log.md` saying what was run in the cloud, with what data, and when the session was ended.
 
-Approval: obtained 2026-12-02 and recorded by Sanjay Malla. *Add here who gave it and where it is written down* (a message or email to link) so a teammate can see it. If your own signed data-use terms or encryption attestation say otherwise, they take priority, so check them before using a cloud session.
+Approval: given by Jason Fries (EHRSHOT dataset author), as reported by Sanjay Malla on 2026-12-02. *A link to the written approval (message or email) is still to be added* so a teammate can see it. If your own signed data-use terms or encryption attestation say otherwise, they take priority, so check them before using a cloud session.
 
 Everything else in this file still applies, in particular rules 1, 2, 4 and 5.
 
