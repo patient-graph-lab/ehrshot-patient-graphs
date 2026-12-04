@@ -154,6 +154,7 @@ def fit_early_stop(
     scale_idx: np.ndarray | None = None,
     hp: dict | None = None,
     edge_gap: np.ndarray | None = None,
+    edge_weight: np.ndarray | None = None,
     max_epochs: int = 200,
     min_epochs: int = 20,
     patience: int = 25,
@@ -173,6 +174,7 @@ def fit_early_stop(
     xs = torch.from_numpy(standardize_on(x, train_idx if scale_idx is None else scale_idx)).to(dev)
     ei = torch.from_numpy(edge_index.astype(np.int64)).to(dev)
     gap = None if edge_gap is None else torch.from_numpy(edge_gap.astype(np.float32)).to(dev)
+    ew = None if edge_weight is None else torch.from_numpy(edge_weight.astype(np.float32)).to(dev)
     yt = torch.from_numpy(y.astype(np.float32)).to(dev)
     tr, va = (torch.from_numpy(np.asarray(i)).to(dev) for i in (train_idx, val_idx))
     model = build_model(
@@ -192,6 +194,8 @@ def fit_early_stop(
     hist: dict = {"train_loss": [], "val_loss": [], "val_auroc": [], "kept_epoch": 0}
     best, best_scores, bad = -1.0, None, 0
     kw = {"gap": gap} if name.startswith("trsage") else {}
+    if ew is not None:
+        kw["ew"] = ew
     for epoch in range(max_epochs):
         model.train()
         opt.zero_grad()

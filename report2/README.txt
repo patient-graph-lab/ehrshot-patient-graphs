@@ -11,6 +11,7 @@ WHAT IS WHERE IN THE REPOSITORY (patient-graph-lab/ehrshot-patient-graphs)
   src/ehrgraph/gnn/models.py    GCN, GraphSAGE, GAT, SGC, MLP, and the proposed TR-SAGE
   src/ehrgraph/gnn/train.py     training, including early stopping (fit_early_stop)
   scripts/phase10_requirements.py   model comparison, ablations, feature sets (early stopping, 5 seeds; parts 0-11)
+  scripts/phase11_extra.py          edge weights, patient-subset scale, comorbidity and structural features, bipartite graph
   scripts/analyze_requirements.py   tables and figures (ROC/PR, curves, confusion, subgroups)
   scripts/cloud/runner.py           pre-registered 20-seed run (run on a temporary Colab GPU)
   scripts/phase9_official_splits.py check on Stanford's official few-shot splits
@@ -24,7 +25,8 @@ HOW TO REPRODUCE (needs your own approved EHRSHOT copy in data/omop/ and the CLM
   1. uv sync
   2. uv run python scripts/build_cloud_bundle.py          (node, link and feature arrays; thresholds below)
   3. for i in 0 1 2 3 4 5 6 7 8 9 10 11; do uv run python scripts/phase10_requirements.py $i; done
-  4. uv run python scripts/analyze_requirements.py && uv run python scripts/write_req_hyperparameters.py && uv run python scripts/make_report_tables.py
+  3b. for i in 0 1 2 3 4 5 6 7 8 9 10 11; do uv run python scripts/phase11_extra.py $i; done
+  4. uv run python scripts/analyze_requirements.py && uv run python scripts/analyze_extra.py && uv run python scripts/write_req_hyperparameters.py && uv run python scripts/make_report_tables.py
   5. cd report2 && pdflatex main && bibtex main && pdflatex main && pdflatex main
 Dependencies: Python 3.11, torch, torch_geometric, scikit-learn, scipy, networkx, pandas, matplotlib
 (pinned in pyproject.toml / uv.lock). Tests: uv run pytest.

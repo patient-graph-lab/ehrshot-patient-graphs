@@ -338,3 +338,7 @@ Coding era check: only 3 of 18,698 long-stay safe links and 6 of 10,535 hyperten
 ## 2026-12-04 Official few-shot splits and approval
 
 Ran the key contrasts on Stanford's official few-shot splits locally on CPU (`scripts/phase9_official_splits.py`; per-stay scores in gitignored `results/official/`; summary `results/aggregate/cloud_official_splits.csv`). No cloud use. `DATA_ACCESS.md` approval line now names Jason Fries as reported by Sanjay Malla; the link to the written approval is still to be added.
+
+## 2026-12-04 Requirements runs (local, no cloud)
+
+`scripts/phase10_requirements.py` (GCN, GraphSAGE, GAT, LR, MLP, TR-SAGE with early stopping, ablations, feature sets) and `scripts/phase11_extra.py` (edge weights, patient-subset scale, comorbidity count, structural features from the development graph, bipartite graph) ran on the laptop CPU in parallel; summaries in `results/aggregate/req_*.csv`. Per-stay scores stay local. Report: `report2/`.

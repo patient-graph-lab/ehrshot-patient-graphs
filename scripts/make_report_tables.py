@@ -27,6 +27,8 @@ NET = {
     "random_tr": "random (t-r)",
 }
 d = pd.read_csv(AGG / "req_results.csv")
+if (AGG / "req_extra.csv").exists():
+    d = pd.concat([d, pd.read_csv(AGG / "req_extra.csv")], ignore_index=True)
 
 
 def val(task, cond, var, metric):
@@ -213,6 +215,8 @@ feat = [
     ("dx_demo", "Diagnoses + age, sex"),
     ("dx_ctx", "Diagnoses + age, sex, prior use"),
     ("dx_clmbr", "Diagnoses + CLMBR"),
+    ("dx_comorb", "Diagnoses + comorbidity count"),
+    ("dx_struct", "Diagnoses + degree, PageRank (dev. graph)"),
     ("clmbr64_dev", "CLMBR, PCA on dev. only"),
 ]
 mods = [("lr", "none"), ("mlp", "none"), ("sage", "honest"), ("trsage", "honest_tr")]
@@ -270,3 +274,75 @@ L[-1] = "\\bottomrule"
 L.append("\\end{tabular}")
 write("subgroups.tex", "\n".join(L))
 print("tables written")
+
+
+# ---- weighting, scale, bipartite (phase 11)
+def cell2(task, cond, var):
+    a, sd = val(task, cond, var, "auroc"), val(task, cond, var, "auroc_sd")
+    return "--" if a is None else f"{a.value:.3f} $\\pm$ {sd.value:.3f}"
+
+
+L = [
+    "\\begin{tabular}{@{}ll cc@{}}",
+    "\\toprule",
+    "Model, links & Edge weights & Long stay & Blood pressure \\\\",
+    "\\midrule",
+]
+for m, n, lab in (
+    ("gcn", "honest", "GCN, honest"),
+    ("gcn", "honest_tr", "GCN, time-resp."),
+    ("trsage", "honest_tr", "TR-SAGE, time-resp."),
+):
+    for w, wl in (("unweighted", "none (1)"), ("cosine", "cosine")):
+        v = f"{m}|{n}|clmbr64|{w}"
+        L.append(f"{lab} & {wl} & " + " & ".join(cell2(t, "req_weight", v) for t in T) + " \\\\")
+L += ["\\bottomrule", "\\end{tabular}"]
+write("extra_weight.tex", "\n".join(L))
+
+L = [
+    "\\begin{tabular}{@{}l cccc cccc@{}}",
+    "\\toprule",
+    " & \\multicolumn{4}{c}{Long stay} & \\multicolumn{4}{c}{Blood pressure} \\\\",
+    "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",
+    "Patients kept & MLP & GCN & SAGE & TR-S. & MLP & GCN & SAGE & TR-S. \\\\",
+    "\\midrule",
+]
+for tag, lab in (("frac0.25", "25\\%"), ("frac0.5", "50\\%"), (None, "100\\%")):
+    cs = []
+    for t in T:
+        for m, n in (
+            ("mlp", "none"),
+            ("gcn", "honest"),
+            ("sage", "honest"),
+            ("trsage", "honest_tr"),
+        ):
+            r = (
+                val(t, "req_scale", f"{m}|{n}|clmbr64|{tag}", "auroc")
+                if tag
+                else val(t, "req_main", f"{m}|{n}|clmbr64|-", "auroc")
+            )
+            cs.append("--" if r is None else f"{r.value:.3f}")
+    L.append(f"{lab} & " + " & ".join(cs) + " \\\\")
+L += ["\\bottomrule", "\\end{tabular}"]
+write("extra_scale.tex", "\n".join(L))
+
+L = [
+    "\\begin{tabular}{@{}l cc@{}}",
+    "\\toprule",
+    "Graph (CLMBR input) & Long stay & Blood pressure \\\\",
+    "\\midrule",
+]
+for m, ml in (("sage", "GraphSAGE"), ("gcn", "GCN")):
+    L.append(
+        f"{ml}, stay--stay links (honest) & "
+        + " & ".join(cell(t, f"{m}|honest|clmbr64|-", ci=False) for t in T)
+        + " \\\\"
+    )
+    L.append(
+        f"{ml}, bipartite stay--diagnosis & "
+        + " & ".join(cell2(t, "req_bipartite", f"{m}|bipartite|bip|bipartite") for t in T)
+        + " \\\\"
+    )
+L += ["\\bottomrule", "\\end{tabular}"]
+write("extra_bip.tex", "\n".join(L))
+print("extra tables written")

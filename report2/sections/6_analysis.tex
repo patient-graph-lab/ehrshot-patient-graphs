@@ -1,7 +1,7 @@
 \section{Experimental Analysis}
 Every experiment below changes one factor and states what is held fixed; ``graph value'' means the gain over the no-links MLP on the same inputs and splits.
 
-\paragraph{A. Node features (Table~\ref{tab:feat}; fixed: split, early stopping, honest graph).} CLMBR alone is strong (long stay 0.812 for the MLP); diagnoses alone score 0.765, and adding age and sex helps by only 0.006 (MLP, long stay) and 0.002 (blood pressure). Adding prior use (number of earlier stays, stays in the past year, days since the last stay, all from records before the prediction time) helps more on long stay (MLP 0.785, $+0.014$) and barely on blood pressure (0.705). A Charlson or Elixhauser comorbidity score and lab values were not built (no lab table in the trimmed data; no time to map the codes), and admission type and hour are not informative here because every prediction time is the end of a day. The best input is diagnoses plus CLMBR (MLP 0.824 on long stay), and on blood pressure diagnoses plus CLMBR score 0.732 against 0.700 for diagnoses alone. In every feature set the graph models tie or trail the MLP (GraphSAGE minus MLP from $-0.030$ to $+0.006$, TR-SAGE minus MLP from $-0.058$ to $+0.005$), so the choice of node features matters far more than the presence of links. Structural measures from the training graph were not tested; the structural features available to us were computed on the whole graph, which the leakage rules forbid, so we left them out. \emph{Training-only fitting:} refitting the CLMBR PCA on development stays only (last row) changes AUROC by 0.009 or less for every model on both tasks, so fitting it on all stays did not drive the results.
+\paragraph{A. Node features (Table~\ref{tab:feat}; fixed: split, early stopping, honest graph).} CLMBR alone is strong (long stay 0.812 for the MLP); diagnoses alone score 0.765, and adding age and sex helps by only 0.006 (MLP, long stay) and 0.002 (blood pressure). Adding prior use (number of earlier stays, stays in the past year, days since the last stay, all from records before the prediction time) helps more on long stay (MLP 0.785, $+0.014$) and barely on blood pressure (0.705). A Charlson-style comorbidity count (15 condition groups matched on concept names, a coarse proxy for the validated mapping) with the log number of conditions leaves the MLP unchanged (0.764 and 0.695). Lab values do not exist in the trimmed data, and admission type and hour are not informative because every prediction time is the end of a day. The best input is diagnoses plus CLMBR (MLP 0.824 on long stay), and on blood pressure diagnoses plus CLMBR score 0.732 against 0.700 for diagnoses alone. In every feature set the graph models tie or trail the MLP (GraphSAGE minus MLP from $-0.030$ to $+0.006$, TR-SAGE minus MLP from $-0.058$ to $+0.005$), so the choice of node features matters far more than the presence of links. Structural measures (log degree, PageRank, clustering, neighbour degree) computed on the development graph only, with a test stay taking the values of its development neighbours, also add nothing (MLP 0.763 and 0.701). \emph{Training-only fitting:} refitting the CLMBR PCA on development stays only (last row) changes AUROC by 0.009 or less for every model on both tasks, so fitting it on all stays did not drive the results.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -11,9 +11,33 @@ Every experiment below changes one factor and states what is held fixed; ``graph
 \resizebox{\columnwidth}{!}{\input{tables/features}}
 \end{table}
 
-\paragraph{B. Graph design.} (i) \emph{Direction:} time-respecting links lower GCN, GAT and GraphSAGE by $0.003$ to $0.042$ in the early-stopping run and by $0.019$ for GraphSAGE in the cloud run, so a direction-free network flatters the model. (ii) \emph{Weighting:} using cosine similarity as GCN weight changed AUROC by $+0.002$ on long stay in the exploratory five-split runs. (iii) \emph{Thresholds and normalisation:} a sweep of 11 construction variants (neighbours $k$, mutual or not, thresholds) showed that, among real networks, the gain over the MLP does not follow homophily (slope zero or negative: $-0.08$ with all labels on long stay; development-fold sweep of the cloud run, descriptive), while including random networks gives an artefactual positive slope. (iv) \emph{Bipartite patient--diagnosis graphs} were not built.
+\paragraph{B. Graph design.} (i) \emph{Direction:} time-respecting links lower GCN, GAT and GraphSAGE by $0.003$ to $0.042$ in the early-stopping run and by $0.019$ for GraphSAGE in the cloud run, so a direction-free network flatters the model. (ii) \emph{Weighting (Table~\ref{tab:w}):} cosine similarity as edge weight lifts time-respecting GCN by $0.013$ (long stay) and $0.018$ (blood pressure), but changes GCN on the honest graph and TR-SAGE by at most $0.004$. (iii) \emph{Thresholds and normalisation:} a sweep of 11 construction variants (neighbours $k$, mutual or not, thresholds) showed that, among real networks, the gain over the MLP does not follow homophily (slope zero or negative: $-0.08$ with all labels on long stay; development-fold sweep of the cloud run, descriptive), while including random networks gives an artefactual positive slope. (iv) \emph{Bipartite graph (Table~\ref{tab:bip}):} linking each stay to the diagnoses it contains (those in at least 5 stays; two layers pass messages stay $\to$ diagnosis $\to$ stay) leaves GraphSAGE unchanged (0.819 and 0.721) and lifts GCN to 0.800 and 0.733, the best GCN we found and, on blood pressure, above the MLP (0.725) by less than its spread. This graph is not time-safe: a diagnosis node pools stays dated after the receiving stay, the same route as the standard honest network.
 
-\paragraph{C. Scale and generalisation.} Labelled stays per class (5 to 50, all) change little: the graph helps slightly at 5 per class in our splits (not in Stanford's), and hurts with all labels. Overfitting is rapid (Figure~\ref{fig:curves}; kept epochs 5 to 34 on blood pressure for seed 0), which is why we use early stopping. Subgroups are in Table~\ref{tab:sub}.
+\paragraph{C. Scale and generalisation (Table~\ref{tab:scale}).} Keeping 25\% or 50\% of patients (the full links restricted to the kept stays) lowers every model (MLP 0.773, 0.789, 0.812 on long stay at 25, 50, 100\%), and the graph does not become more useful as data shrinks: GraphSAGE minus MLP is $+0.007$, $-0.007$, $+0.006$ on long stay and $-0.026$, $-0.042$, $-0.011$ on blood pressure. Fewer labelled stays per class (5 to 50, all) change little: the graph helps slightly at 5 per class in our splits (not in Stanford's), and hurts with all labels. Overfitting is rapid (Figure~\ref{fig:curves}; kept epochs 5 to 34 on blood pressure for seed 0), which is why we use early stopping. Subgroups are in Table~\ref{tab:sub}.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Edge weighting: test AUROC, mean $\pm$ sd over 5 seeds (CLMBR input); cosine similarity of the diagnosis vectors as link weight.}
+\label{tab:w}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/extra_weight}}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Scale: test AUROC (mean over 5 seeds) when only a share of patients is kept.}
+\label{tab:scale}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\input{tables/extra_scale}}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Stay--stay links versus a bipartite stay--diagnosis graph (test AUROC, mean $\pm$ sd, 5 seeds).}
+\label{tab:bip}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/extra_bip}}
+\end{table}
 
 \paragraph{D. Null models.} Replacing real links by degree-preserving random links lowers GCN by $0.092$ and GAT by $0.109$ on long stay (both clearly) and GraphSAGE by $0.012$; TR-SAGE falls by only $0.010$. So ``real beats random'' mainly reflects that random links hurt averaging models. The decisive comparison is real links against none, where the real graph gives no gain.
 

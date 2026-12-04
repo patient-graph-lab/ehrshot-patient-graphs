@@ -41,12 +41,12 @@ def _tr_sage_layer(nn, torch, in_d: int, out_d: int, decay: bool, gate: bool):
             self.gate = nn.Linear(2 * in_d, 1) if gate else None
             self.raw_lam = nn.Parameter(torch.tensor(0.0)) if decay else None
 
-        def forward(self, x, edge_index, gap):
+        def forward(self, x, edge_index, gap, ew=None):
             src, dst = edge_index
-            w = torch.ones(src.shape[0], device=x.device)
+            w = torch.ones(src.shape[0], device=x.device) if ew is None else ew
             if self.raw_lam is not None:
                 lam = torch.nn.functional.softplus(self.raw_lam)
-                w = torch.exp(-lam * torch.log1p(gap.clamp(min=0)))
+                w = w * torch.exp(-lam * torch.log1p(gap.clamp(min=0)))
             num = torch.zeros_like(x).index_add_(0, dst, x[src] * w[:, None])
             den = torch.zeros(x.shape[0], device=x.device).index_add_(0, dst, w).clamp(min=1e-6)
             agg = num / den[:, None]
@@ -111,7 +111,7 @@ def build_model(
             else:
                 raise ValueError(f"unknown model {name!r}; choose from {ARCHITECTURES + CONTROLS}")
 
-        def forward(self, x, edge_index, gap=None):
+        def forward(self, x, edge_index, gap=None, ew=None):
             if self.name == "lr":
                 return self.lin(x).squeeze(-1)
             if self.name == "mlp":
@@ -123,18 +123,19 @@ def build_model(
                 return self.conv(x, edge_index).squeeze(-1)
             if self.name in PROPOSED:
                 x = torch.nn.functional.dropout(x, self.dropout, self.training)
-                x = torch.relu(self.t1(x, edge_index, gap))
+                x = torch.relu(self.t1(x, edge_index, gap, ew))
                 x = torch.nn.functional.dropout(x, self.dropout, self.training)
-                return self.t2(x, edge_index, gap).squeeze(-1)
+                return self.t2(x, edge_index, gap, ew).squeeze(-1)
             if hasattr(self, "convs"):
                 for conv in self.convs[:-1]:
                     x = torch.nn.functional.dropout(x, self.dropout, self.training)
                     x = torch.relu(conv(x, edge_index))
                 x = torch.nn.functional.dropout(x, self.dropout, self.training)
                 return self.convs[-1](x, edge_index).squeeze(-1)
+            kw = {"edge_weight": ew} if (ew is not None and self.name == "gcn") else {}
             x = torch.nn.functional.dropout(x, self.dropout, self.training)
-            x = torch.relu(self.c1(x, edge_index))
+            x = torch.relu(self.c1(x, edge_index, **kw))
             x = torch.nn.functional.dropout(x, self.dropout, self.training)
-            return self.c2(x, edge_index).squeeze(-1)
+            return self.c2(x, edge_index, **kw).squeeze(-1)
 
     return Net()
