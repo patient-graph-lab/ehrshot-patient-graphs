@@ -181,7 +181,28 @@ def summarise(cells: pd.DataFrame, scores: dict, meta: dict) -> None:
     res = pd.DataFrame(out)
     assert (res.n_test_patients >= MIN_PATIENTS).all()
     Path("results/aggregate").mkdir(parents=True, exist_ok=True)
-    res.to_csv("results/aggregate/cloud_official_splits.csv", index=False)
+    rows = []
+    for r in res.itertuples():  # frozen schema v1.0: one row per measurement
+        v = f"{r.contrast}|{r.budget}"
+        base = dict(task=r.task, condition="official_split", graph_variant=v, seed=None)
+        rows += [
+            dict(
+                **base,
+                metric="auroc_difference",
+                value=r.mean_diff,
+                ci_low=r.ci_low,
+                ci_high=r.ci_high,
+            ),
+            dict(**base, metric="n_runs", value=float(r.n_runs), ci_low=None, ci_high=None),
+            dict(
+                **base,
+                metric="n_test_patients",
+                value=float(r.n_test_patients),
+                ci_low=None,
+                ci_high=None,
+            ),
+        ]
+    pd.DataFrame(rows).to_csv("results/aggregate/cloud_official_splits.csv", index=False)
     cov = cells.groupby("task").coverage.mean().round(3).to_dict()
     print("coverage of official few-shot stays in our trimmed data:", cov)
     print(meta["guo_los"]["test_stays"], meta["new_hypertension"]["test_stays"])

@@ -42,6 +42,7 @@ select = ["E", "F", "I", "UP", "B"]
 "scripts/analyze_requirements.py" = ["E501", "E402", "PLC0415"]
 "scripts/make_report_tables.py" = ["E501"]
 "scripts/phase10_requirements.py" = ["E501", "E402"]
+"scripts/phase9_official_splits.py" = ["E501", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
