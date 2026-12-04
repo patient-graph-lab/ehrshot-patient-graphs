@@ -1,0 +1,37 @@
+\section{Experimental Analysis}
+Every experiment below changes one factor and states what is held fixed; ``graph value'' means the gain over the no-links MLP on the same inputs and splits.
+
+\paragraph{A. Node features (Table~\ref{tab:feat}; fixed: split, early stopping, honest graph).} CLMBR alone is strong (long stay 0.812 for the MLP); diagnoses alone score 0.765, and adding age and sex helps by only 0.006 (MLP, long stay) and 0.002 (blood pressure). The best input is diagnoses plus CLMBR (MLP 0.824 on long stay), and on blood pressure diagnoses plus CLMBR score 0.732 against 0.700 for diagnoses alone. In every feature set the graph models tie or trail the MLP (GraphSAGE minus MLP from $-0.030$ to $+0.006$, TR-SAGE minus MLP from $-0.058$ to $+0.005$), so the choice of node features matters far more than the presence of links. Temporal features beyond the prediction year and structural measures from the training graph were not tested; the structural features available to us were computed on the whole graph, which the leakage rules forbid, so we left them out.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Feature ablation: test AUROC, mean over 5 seeds. SAGE: GraphSAGE on the honest network; TR-S.: TR-SAGE on the time-respecting network.}
+\label{tab:feat}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\input{tables/features}}
+\end{table}
+
+\paragraph{B. Graph design.} (i) \emph{Direction:} time-respecting links lower GCN, GAT and GraphSAGE by $0.003$ to $0.042$ in the early-stopping run and by $0.019$ for GraphSAGE in the cloud run, so a direction-free network flatters the model. (ii) \emph{Weighting:} using cosine similarity as GCN weight changed AUROC by $+0.002$ on long stay in the exploratory five-split runs. (iii) \emph{Thresholds and normalisation:} a sweep of 11 construction variants (neighbours $k$, mutual or not, thresholds) showed that, among real networks, the gain over the MLP does not follow homophily (slope zero or negative: $-0.08$ with all labels on long stay), while including random networks gives an artefactual positive slope. (iv) \emph{Bipartite patient--diagnosis graphs} were not built.
+
+\paragraph{C. Scale and generalisation.} Labelled stays per class (5 to 50, all) change little: the graph helps slightly at 5 per class in our splits (not in Stanford's), and hurts with all labels. Overfitting is rapid (Figure~\ref{fig:curves}; kept epochs 5 to 34 on blood pressure for seed 0), which is why we use early stopping. Subgroups are in Table~\ref{tab:sub}.
+
+\paragraph{D. Null models.} Replacing real links by degree-preserving random links lowers GCN by $0.092$ and GAT by $0.109$ on long stay (both clearly) and GraphSAGE by $0.012$; TR-SAGE falls by only $0.010$. So ``real beats random'' mainly reflects that random links hurt averaging models. The decisive comparison is real links against none, where the real graph gives no gain.
+
+\paragraph{E. Model ablations (Table~\ref{tab:abl}).} More depth does not help (GraphSAGE 0.800, 0.818, 0.807 for 1, 2, 3 layers on long stay); max and sum aggregation are no better than the mean (0.809, 0.800); GAT's heads change AUROC by at most 0.003 on long stay. TR-SAGE's gate matters on blood pressure ($+0.015$, $+0.001$ to $+0.031$) and the recency decay on long stay ($+0.009$, interval including zero); both parts help in direction, but weakly. (Ablated variants use the first training setting, the 2-layer and full TR-SAGE rows use the setting chosen on validation, so small differences are partly tuning.)
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Model ablations: test AUROC, mean $\pm$ sd over 5 seeds (CLMBR input).}
+\label{tab:abl}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/ablation_model}}
+\end{table}
+
+\paragraph{F. Where leakage enters.} In the cloud run, a stay's own diagnoses are the main route for blood pressure (an MLP given the whole record gains $+0.134$, $+0.082$ to $+0.187$), absent for long stay ($+0.009$, inconclusive), while links alone leak a little for long stay ($+0.024$, $+0.010$ to $+0.035$; Figure~\ref{fig:routes}). The leak depends on how much of the future is allowed: for blood pressure the MLP's AUROC rises from 0.59 (honest) to 0.85 when 365 days are allowed and falls to 0.73 with all of the future (exploratory, development folds, 3 seeds), matching the one-year horizon of the outcome.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/20_leak_routes.png}
+\caption{Leakage by route (cloud run): own diagnoses dominate for blood pressure; links alone leak a little for long stay.}
+\label{fig:routes}
+\end{figure}

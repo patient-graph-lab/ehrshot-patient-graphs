@@ -39,6 +39,9 @@ select = ["E", "F", "I", "UP", "B"]
 # the Colab notebook is pasted into a fresh runtime: imports sit where they are first needed
 "scripts/cloud/*.ipynb" = ["E402", "E501", "E401", "I001"]
 "scripts/cloud/make_notebook.py" = ["E501"]
+"scripts/analyze_requirements.py" = ["E501", "E402", "PLC0415"]
+"scripts/make_report_tables.py" = ["E501"]
+"scripts/phase10_requirements.py" = ["E501", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

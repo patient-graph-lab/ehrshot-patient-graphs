@@ -1,9 +1,0 @@
-\section{Discussion}
-
-\paragraph{What the results say.} With honest, time-respecting links a patient network gives no clear advantage over a no-links model of the same architecture, and with many labels it hurts. The advantage that the standard honest network appears to show is mostly information that arrives from stays recorded after the receiving stay's prediction time. Two routes of leakage can be told apart: a stay's own diagnoses, and the links. Which dominates depends on the task, and on blood pressure the leak peaks when the allowed window matches the outcome's one-year horizon.
-
-\paragraph{Why it matters.} A graph model that looks better than a no-links baseline should be checked against a time-respecting network and a no-links twin before the gain is believed. In our data the claimed gain of a network is easy to produce through leakage and not easy to find without it.
-
-\paragraph{Limits.} Two tasks, one dataset and one family of network constructions (cosine similarity on diagnoses, mutual nearest neighbours); a Colab T4 GPU; hyperparameter tuning was not saturated for three models (weight decay at the edge of the grid, so the models may be under-tuned); intervals are wide on the smaller blood-pressure task; the dose-response and homophily parts use development folds and are exploratory; the endpoint was chosen after seeing exploratory results. The official-split runs are descriptive and were done after the main analysis.
-
-\paragraph{Mistakes we caught.} Our first cloud pass used a random-network rewiring that did nothing (it made 10 swaps instead of tens of thousands), so ``random'' equalled ``honest''. The random-network cells were dropped and rerun, and the rewiring now fails if more than 10\% of links survive.

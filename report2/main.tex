@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{hyperref}
+\usepackage{amsmath}
 
 \graphicspath{{figures/}{../results/aggregate/figures/}}
 
@@ -17,7 +18,7 @@
 \renewcommand{\dblfloatpagefraction}{0.75}
 
 \title{When Does a Patient Network Help, and When Is It Just Leaking?\\
-Controlled Comparisons of Graph Models on EHRSHOT}
+GNNs and a Time-Respecting Variant on EHRSHOT}
 \author{Sanjay Malla \and Quade Leonard \and Ian Stedham}
 \date{CIS 4930 / CAI 5155 Network Analysis and Machine Learning with Graphs\\
 University of South Florida, Fall 2026}
@@ -32,10 +33,12 @@ University of South Florida, Fall 2026}
 ]
 
 \input{sections/1_introduction}
-\input{sections/2_methods}
-\input{sections/3_results}
-\input{sections/4_discussion}
-\input{sections/5_conclusion}
+\input{sections/2_related}
+\input{sections/3_graph}
+\input{sections/4_models}
+\input{sections/5_results}
+\input{sections/6_analysis}
+\input{sections/7_conclusion}
 
 \bibliographystyle{plain}
 \bibliography{references}

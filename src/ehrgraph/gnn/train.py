@@ -141,3 +141,77 @@ def score_test(name: str, x, y, edge_index, dev_idx, test_idx, seed=0) -> dict:
     """Final scoring: train on every non-test node, score the test set once."""
     s = fit_predict(name, x, y, edge_index, dev_idx, seed)
     return metrics(y[test_idx], s[test_idx], float(y[dev_idx].mean()))
+
+
+def fit_early_stop(
+    name: str,
+    x: np.ndarray,
+    y: np.ndarray,
+    edge_index: np.ndarray,
+    train_idx: np.ndarray,
+    val_idx: np.ndarray,
+    seed: int = 0,
+    scale_idx: np.ndarray | None = None,
+    hp: dict | None = None,
+    edge_gap: np.ndarray | None = None,
+    max_epochs: int = 200,
+    min_epochs: int = 20,
+    patience: int = 25,
+) -> tuple[np.ndarray, dict]:
+    """Train on `train_idx` labels with early stopping on the validation AUROC of `val_idx`.
+
+    Returns the scores of EVERY node from the epoch with the best validation AUROC, and a history
+    (per-epoch training loss, validation loss, validation AUROC, the kept epoch). Test labels are
+    never read here. `hp` may carry lr, weight_decay, hidden, dropout, heads, layers, aggr.
+    `edge_gap` (one number per link) is the time gap used by the proposed TR-SAGE layer.
+    """
+    import torch
+
+    hp = {**HPARAMS, **(hp or {})}
+    torch.manual_seed(seed)
+    dev = device()
+    xs = torch.from_numpy(standardize_on(x, train_idx if scale_idx is None else scale_idx)).to(dev)
+    ei = torch.from_numpy(edge_index.astype(np.int64)).to(dev)
+    gap = None if edge_gap is None else torch.from_numpy(edge_gap.astype(np.float32)).to(dev)
+    yt = torch.from_numpy(y.astype(np.float32)).to(dev)
+    tr, va = (torch.from_numpy(np.asarray(i)).to(dev) for i in (train_idx, val_idx))
+    model = build_model(
+        name,
+        xs.shape[1],
+        hp["hidden"],
+        hp["dropout"],
+        heads=hp.get("heads", 4),
+        layers=hp.get("layers"),
+        aggr=hp.get("aggr"),
+    ).to(dev)
+    opt = torch.optim.Adam(model.parameters(), lr=hp["lr"], weight_decay=hp["weight_decay"])
+    pos_weight = torch.tensor(
+        float((1 - y[train_idx].mean()) / max(y[train_idx].mean(), 1e-6)), device=dev
+    )
+    loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+    hist: dict = {"train_loss": [], "val_loss": [], "val_auroc": [], "kept_epoch": 0}
+    best, best_scores, bad = -1.0, None, 0
+    kw = {"gap": gap} if name.startswith("trsage") else {}
+    for epoch in range(max_epochs):
+        model.train()
+        opt.zero_grad()
+        out = model(xs[tr], ei) if name in ("lr", "mlp") else model(xs, ei, **kw)[tr]
+        loss = loss_fn(out, yt[tr])
+        loss.backward()
+        opt.step()
+        model.eval()
+        with torch.no_grad():
+            allout = model(xs, ei, **kw)
+            vloss = loss_fn(allout[va], yt[va]).item()
+            vauc = float(roc_auc_score(y[val_idx], allout[va].cpu().numpy()))
+        hist["train_loss"].append(float(loss.item()))
+        hist["val_loss"].append(vloss)
+        hist["val_auroc"].append(vauc)
+        if vauc > best:
+            best, best_scores, bad = vauc, allout.cpu().numpy(), 0
+            hist["kept_epoch"] = epoch
+        else:
+            bad += 1
+            if epoch + 1 >= min_epochs and bad >= patience:
+                break
+    return best_scores, hist
