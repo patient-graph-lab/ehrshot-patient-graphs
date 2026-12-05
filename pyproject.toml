@@ -15,6 +15,9 @@ dependencies = [
     "python-igraph",
     "leidenalg",
     "matplotlib",
+    "torch",
+    "torch_geometric",
+    "gensim",
 ]
 
 [project.optional-dependencies]
