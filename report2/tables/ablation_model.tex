@@ -1,0 +1,25 @@
+\begin{tabular}{@{}ll cc@{}}
+\toprule
+Factor & Setting & Long stay & Blood pressure \\
+\midrule
+Depth (layers) & GraphSAGE 1 & 0.800 $\pm$ 0.002 & 0.708 $\pm$ 0.030 \\
+ & GraphSAGE 2 & 0.818 $\pm$ 0.004 & 0.714 $\pm$ 0.019 \\
+ & GraphSAGE 3 & 0.807 $\pm$ 0.009 & 0.709 $\pm$ 0.018 \\
+ & GCN 1 & 0.782 $\pm$ 0.002 & 0.686 $\pm$ 0.017 \\
+ & GCN 2 & 0.790 $\pm$ 0.002 & 0.680 $\pm$ 0.012 \\
+ & GCN 3 & 0.788 $\pm$ 0.004 & 0.710 $\pm$ 0.014 \\
+\midrule
+Aggregator & GraphSAGE mean & 0.818 $\pm$ 0.004 & 0.714 $\pm$ 0.019 \\
+ & GraphSAGE max & 0.809 $\pm$ 0.005 & 0.686 $\pm$ 0.033 \\
+ & GraphSAGE sum & 0.800 $\pm$ 0.008 & 0.632 $\pm$ 0.026 \\
+\midrule
+Attention heads & GAT 1 & 0.790 $\pm$ 0.005 & 0.691 $\pm$ 0.017 \\
+ & GAT 2 & 0.788 $\pm$ 0.008 & 0.690 $\pm$ 0.013 \\
+ & GAT 4 & 0.790 $\pm$ 0.004 & 0.699 $\pm$ 0.026 \\
+ & GAT 8 & 0.787 $\pm$ 0.007 & 0.705 $\pm$ 0.014 \\
+\midrule
+TR-SAGE parts & TR-SAGE full & 0.817 $\pm$ 0.005 & 0.707 $\pm$ 0.014 \\
+ & TR-SAGE no gate & 0.811 $\pm$ 0.005 & 0.693 $\pm$ 0.019 \\
+ & TR-SAGE no recency decay & 0.808 $\pm$ 0.011 & 0.708 $\pm$ 0.014 \\
+\bottomrule
+\end{tabular}

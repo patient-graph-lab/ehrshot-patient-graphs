@@ -6,8 +6,8 @@ patient ids and prediction times on this machine, cleaned of local paths,
 and only then written to notebooks/executed/. Anything that fails the
 check is not written.
 
-    uv run python scripts/publish_executed.py notebooks/07_network_stats_task_a.ipynb ...
-    uv run python scripts/publish_executed.py --from /tmp/07_out.ipynb notebooks/07_...ipynb
+    uv run python scripts/publish_executed.py notebooks/02_long_stay_networks.ipynb ...
+    uv run python scripts/publish_executed.py --from /tmp/02_out.ipynb notebooks/02_...ipynb
 
 See src/ehrgraph/eval/publish.py for what is checked and why.
 """
@@ -32,26 +32,13 @@ EXECUTED = REPO / "notebooks" / "executed"
 
 def sensitive_tokens() -> set[str]:
     """Every real patient id and prediction time on this machine."""
-    import pandas as pd
+    from ehrgraph.project import setup
 
-    from ehrgraph.data.omop import OmopTables
-    from ehrgraph.data.omop_labels import rebuild_task_labels
-    from scripts.local_setup import ensure_data_sources
-
-    sources = ensure_data_sources()
-    tables = OmopTables(sources.trimmed)
-    tokens = {str(p) for p in tables.person["person_id"]}
+    p = setup()
+    tokens = {str(pid) for pid in p.tables.person["person_id"]}
     for task in ("guo_los", "new_hypertension"):
-        frames = [rebuild_task_labels(tables, task)]
-        if sources.has_full_release:
-            frames.append(
-                pd.read_csv(
-                    sources.assets / "benchmark" / task / "labeled_patients.csv",
-                    parse_dates=["prediction_time"],
-                )
-            )
-        for df in frames:
-            tokens |= {t.strftime("%Y-%m-%d %H:%M") for t in df["prediction_time"]}
+        labels = p.labels(task)
+        tokens |= {t.strftime("%Y-%m-%d %H:%M") for t in labels["prediction_time"]}
     return tokens
 
 
