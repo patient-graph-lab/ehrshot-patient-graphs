@@ -1,6 +1,9 @@
 import networkx as nx
 import numpy as np
+import pytest
 import scipy.sparse as sp
+
+pytest.importorskip("gensim")  # the gnn extra; CI installs only the dev extra
 
 from ehrgraph.gnn.extra_blocks import ontology_expand, sgc_block, spectral_block
 

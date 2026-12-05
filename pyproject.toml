@@ -46,6 +46,8 @@ select = ["E", "F", "I", "UP", "B"]
 "scripts/write_req_hyperparameters.py" = ["E501"]
 "scripts/phase11_extra.py" = ["E501", "E402"]
 "scripts/analyze_extra.py" = ["E501"]
+"tests/test_derived.py" = ["E402"]
+"tests/test_extra_blocks.py" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("gensim")  # the gnn extra; CI installs only the dev extra
+
 from ehrgraph.data.derived import list_blocks, load_block, load_nodes, save_block, save_nodes
 from ehrgraph.gnn.node_features import FeatureBlock
 
