@@ -42,12 +42,12 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-from gensim.models import Word2Vec
 from sklearn.decomposition import PCA, TruncatedSVD
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
+from gensim.models import Word2Vec
 
 #: Which blocks go into a model's node features. CLMBR is kept out of the
 #: diagnosis sets: it is identical under every condition, so mixing it in would
@@ -59,6 +59,12 @@ FEATURE_SETS = {
     "n2v": ["n2v"],
     "dx_n2v": ["dx_svd", "dx_summary", "n2v"],
     "clmbr_n2v": ["clmbr", "n2v"],
+    # stay-level clinical features
+    "ctx": ["demo", "admission", "prior_use"],
+    "ctx_labs": ["demo", "admission", "prior_use", "labs"],
+    "dx_comorb": ["dx_svd", "dx_summary", "comorbidity"],
+    "dx_ctx": ["dx_svd", "dx_summary", "comorbidity", "demo", "admission", "prior_use"],
+    "dx_ctx_labs": ["dx_svd", "dx_summary", "comorbidity", "demo", "admission", "prior_use", "labs"],
 }
 #: Blocks that depend on the diagnosis vectors, i.e. that can leak through `source`.
 LEAKABLE_BLOCKS = ("dx_svd", "dx_summary")
@@ -185,9 +191,7 @@ def random_walk_pe_block(graph: nx.Graph, nodes: list, steps: int = 8) -> Featur
         if t < steps - 1:
             m = m @ p
     return FeatureBlock(
-        "rwpe",
-        np.column_stack(out).astype(np.float32),
-        [f"return_prob_t{t + 1}" for t in range(steps)],
+        "rwpe", np.column_stack(out).astype(np.float32), [f"return_prob_t{t + 1}" for t in range(steps)]
     )
 
 
@@ -251,7 +255,6 @@ def node2vec_walks(adj, wts=None, num_walks=10, walk_length=30, p=1.0, q=1.0, se
             walks.append(walk)
     return walks
 
-
 def node2vec_block(
     graph: nx.Graph,
     nodes: list,
@@ -290,7 +293,7 @@ def node2vec_block(
     signal); embeddings are only comparable WITHIN one graph (rotation is
     arbitrary), never between the safe and the leaky graph; and different seeds
     give different embeddings."""
-
+    
     adj, wts = _adjacency(graph, nodes, weighted)
     walks = node2vec_walks(adj, wts, num_walks, walk_length, p, q, seed)
     model = Word2Vec(
@@ -320,7 +323,6 @@ def node2vec_block(
         meta={"p": p, "q": q, "n_walks": len(walks), "isolated": int(z[:, dim].sum())},
     )
 
-
 # ------------------------------------------------- assembly
 
 
@@ -334,6 +336,7 @@ def make_blocks(
     rw_steps: int = 8,
     n2v: dict | None = None,
     n2v_cache: dict | None = None,
+    extra_blocks: dict | None = None, 
     seed: int = 0,
 ) -> dict:
     """All feature blocks for one (graph condition, feature source) cell.
@@ -360,7 +363,12 @@ def make_blocks(
         n2v_b,
         clmbr_block(tg, clmbr_dim, seed),
     ]
-    return {b.name: b for b in blocks if b is not None}
+    out = {b.name: b for b in blocks if b is not None}
+    from ehrgraph.gnn.stay_features import comorbidity_block
+    out["comorbidity"] = comorbidity_block(matrix, codes)
+    if extra_blocks:
+        out.update(extra_blocks)
+    return out
 
 
 def assemble(blocks: dict, names: list):
@@ -451,7 +459,7 @@ def check_data(data) -> None:
     ei = data.edge_index
     if ei.numel():
         assert int(ei.max()) < n and int(ei.min()) >= 0
-        fwd = set(zip(ei[0].tolist(), ei[1].tolist(), strict=True))
+        fwd = set(zip(ei[0].tolist(), ei[1].tolist()))
         assert all((b, a) in fwd for a, b in fwd), "edge_index is not symmetric"
         assert not any(a == b for a, b in fwd), "self-loop in edge_index"
 
@@ -485,20 +493,14 @@ def block_ablation(blocks: dict, names: list, y: np.ndarray, groups: np.ndarray,
     for n in names:
         alone = _oof_auc(blocks[n].values, y, groups, seed)
         rest = [m for m in names if m != n]
-        drop = (
-            _oof_auc(np.hstack([blocks[m].values for m in rest]), y, groups, seed)
-            if rest
-            else np.nan
-        )
+        drop = _oof_auc(np.hstack([blocks[m].values for m in rest]), y, groups, seed) if rest else np.nan
         rows.append({"block": n, "alone_auroc": alone, "drop_auroc": drop})
     out = pd.DataFrame(rows)
     out["auroc_lost_when_dropped"] = out.loc[0, "alone_auroc"] - out["drop_auroc"]
     return out
 
 
-def column_auroc(
-    block: FeatureBlock, y: np.ndarray, mask: np.ndarray | None = None
-) -> pd.DataFrame:
+def column_auroc(block: FeatureBlock, y: np.ndarray, mask: np.ndarray | None = None) -> pd.DataFrame:
     """Single-column AUROC (on `mask` nodes, default all), sorted by distance from 0.5."""
     mask = np.ones(len(y), dtype=bool) if mask is None else mask
     rows = [
@@ -507,14 +509,10 @@ def column_auroc(
         if np.ptp(block.values[mask, j]) > 0
     ]
     out = pd.DataFrame(rows)
-    return out.reindex((out["auroc"] - 0.5).abs().sort_values(ascending=False).index).reset_index(
-        drop=True
-    )
+    return out.reindex((out["auroc"] - 0.5).abs().sort_values(ascending=False).index).reset_index(drop=True)
 
 
-def code_gap_table(
-    matrix, codes: list, y: np.ndarray, mask: np.ndarray | None = None, top: int = 20
-):
+def code_gap_table(matrix, codes: list, y: np.ndarray, mask: np.ndarray | None = None, top: int = 20):
     """Per diagnosis code: share of positive vs. negative nodes that have it
     (over `mask` nodes, default all). The readable counterpart of the SVD block,
     and where a leak shows up by name (Hypertension: ICD-9 401.9, 67% of
@@ -526,11 +524,7 @@ def code_gap_table(
     neg = np.asarray(present[ym == 0].mean(axis=0)).ravel()
     out = pd.DataFrame({"code": codes, "positive_rate": pos, "negative_rate": neg})
     out["gap"] = out["positive_rate"] - out["negative_rate"]
-    return (
-        out.reindex(out["gap"].abs().sort_values(ascending=False).index)
-        .head(top)
-        .reset_index(drop=True)
-    )
+    return out.reindex(out["gap"].abs().sort_values(ascending=False).index).head(top).reset_index(drop=True)
 
 
 def ablation_rows(table: pd.DataFrame, task: str, graph: str, source: str, variant: str) -> list:

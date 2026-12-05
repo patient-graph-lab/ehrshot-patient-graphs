@@ -35,18 +35,7 @@ from sklearn.metrics import roc_auc_score
 
 from ehrgraph.gnn.node_features import _adjacency, node2vec_block
 
-PARAM_COLS = [
-    "window",
-    "p",
-    "q",
-    "dim",
-    "epochs",
-    "negatives",
-    "neg_power",
-    "weighted",
-    "num_walks",
-    "walk_length",
-]
+PARAM_COLS = ["window", "p", "q", "dim", "epochs", "negatives", "neg_power", "weighted", "num_walks", "walk_length"]
 
 
 def split_edges(graph, nodes: list, frac: float = 0.1, seed: int = 0, tries: int = 50) -> dict:
@@ -137,9 +126,7 @@ def label_of(cfg: dict) -> str:
     return ", ".join(f"{k}={v}" for k, v in sorted(cfg.items())) or "baseline"
 
 
-def run_sweep(
-    configs: list, targets: dict, base: dict, seeds=(0, 1, 2), frac=0.1, split_seed=0, log=print
-):
+def run_sweep(configs: list, targets: dict, base: dict, seeds=(0, 1, 2), frac=0.1, split_seed=0, log=print):
     """Train node2vec for every config x target x seed on the 90% training graph
     and score it on the hidden links.
 
@@ -152,19 +139,12 @@ def run_sweep(
     rows = []
     for ci, cfg in enumerate(configs):
         full = {**base, **cfg}
-        for name, (_graph, nodes) in targets.items():
+        for name, (g, nodes) in targets.items():
             for seed in seeds:
                 b = node2vec_block(splits[name]["train_graph"], nodes, **{**full, "seed": seed})
                 m = link_metrics(b.values[:, :-1], b.values[:, -1] == 0, splits[name])
-                rows.append(
-                    {
-                        "config": label_of(cfg),
-                        "target": name,
-                        "seed": seed,
-                        **m,
-                        **{k: full.get(k) for k in PARAM_COLS},
-                    }
-                )
+                rows.append({"config": label_of(cfg), "target": name, "seed": seed, **m,
+                             **{k: full.get(k) for k in PARAM_COLS}})
         log(f"[{ci + 1}/{len(configs)}] {label_of(cfg)}")
     return pd.DataFrame(rows)
 
@@ -181,13 +161,9 @@ def summarize(df: pd.DataFrame, metric: str = "auc_diff") -> pd.DataFrame:
     params = df.drop_duplicates("config").set_index("config")[PARAM_COLS]
     out = out.join(params)
     best = out["score"].idxmax()
-    se_best = (
-        0.0 if pd.isna(out.loc[best, "se"]) else out.loc[best, "se"]
-    )  # one seed: no standard error
+    se_best = 0.0 if pd.isna(out.loc[best, "se"]) else out.loc[best, "se"]   # one seed: no standard error
     out["within_1se"] = out["score"] >= out.loc[best, "score"] - se_best
-    out["cost"] = (
-        out["dim"] * out["epochs"] * out["num_walks"] * out["walk_length"] * (out["negatives"] + 1)
-    )
+    out["cost"] = out["dim"] * out["epochs"] * out["num_walks"] * out["walk_length"] * (out["negatives"] + 1)
     return out.sort_values("score", ascending=False)
 
 
