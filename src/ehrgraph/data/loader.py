@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Protocol
 
 
@@ -48,6 +48,23 @@ def events_before(subject: SubjectLike, prediction_time: datetime) -> list[Event
     diff or a code review rather than one line apart and easy to mix up.
     """
     return [e for e in subject.events if e.time < prediction_time]
+
+
+def events_within_window(
+    subject: SubjectLike, prediction_time: datetime, leak_days: int
+) -> list[Event]:
+    """A graded leak: everything before prediction_time, plus `leak_days` days
+    of the future (strictly before prediction_time + leak_days).
+
+    `leak_days=0` is exactly `events_before` (the safe condition, same strict
+    boundary); `events_all` is the limit as `leak_days` grows. Its own function
+    name, like the other two, so a graded leak is visible in a diff and never
+    one argument away from the safe path. Used by the leak dose-response
+    experiments, not by the primary analysis."""
+    if leak_days < 0:
+        raise ValueError("leak_days must be >= 0")
+    cutoff = prediction_time + timedelta(days=leak_days)
+    return [e for e in subject.events if e.time < cutoff]
 
 
 def events_all(subject: SubjectLike) -> list[Event]:

@@ -25,6 +25,22 @@ CONDITIONS = {
     "leaky_only_edges",
     "raw_codes",
     "snomed_harmonized",
+    "contrast",
+    "dose_response",
+    "req_main",
+    "req_ablation",
+    "req_features",
+    "req_paired",
+    "req_subgroup",
+    "req_subgroup_size",
+    "req_class_balance",
+    "req_hyperparameters",
+    "req_weight",
+    "req_scale",
+    "req_bipartite",
+    "official_split",
+    "homophily_slope",
+    "stratum",
 }
 
 
