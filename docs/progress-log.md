@@ -302,3 +302,43 @@ Coding era check: only 3 of 18,698 long-stay safe links and 6 of 10,535 hyperten
 **Verification:** `pytest` 142 passed, `ruff` clean, notebooks 07, 08, 10, 11 executed end-to-end on real data and 09 on CSVs, finding numbers cross-checked against CSVs, all executed notebooks passed exact privacy scan.
 
 **Follow-ups / open questions:** Teammates should check whether their course download includes concept.csv (without it, concepts show as IDs rather than names). Teammates request their own full-release access before Project 2. Project 1 report (#19) and submission (#20) remain.
+
+## 2026-11-15 Phase 1-5 on the trimmed data, five seeds, held-out test
+
+**What:** patient-level splits, five embeddings x five models x honest/leaky/random, five development seeds, one test-set run with patient bootstrap and a temporal check. CLMBR vectors derived locally from the full release.
+**Files:** `src/ehrgraph/eval/splits.py`, `gnn/{models,train,experiment,extra_blocks}.py`, `data/{derived,clmbr_export}.py`, `scripts/phase{2,4,5}_*.py`, `scripts/{seeded_run,final_test}.py`, `docs/phase5-results.md`.
+**Verification:** pytest 176 passed, ruff clean.
+**Open:** results summary in `docs/phase5-results.md`; the CLMBR-input graph-vs-random gap is unresolved; Ean's `gnn/` files were lint-fixed here and will conflict unless he rebases.
+
+
+## 2026-11-30 Sharing Phase 5 in the notebook format; few-shot and no-links control
+
+**What:** Phase 5 results are now a numbered notebook (18) with a privacy-scanned executed copy and summary tables in `results/aggregate/prediction_dev.csv`. Added the missing control (a no-links MLP twin, `gnn/models.py`) and a few-shot run (5, 10, 20, 50 labelled stays per class, same hyperparameters, `gnn/fewshot.py`, `scripts/phase6_fewshot.py`); notebook 19 reads it. Library code for the comparisons is `eval/phase5.py`.
+**Findings so far (dev folds, 5 seeds):** cheating helps blood pressure strongly and long stay not at all; with honest CLMBR the link-reading models still gain 0.04 to 0.08 on blood pressure (a leak through links alone), not confirmed on the held-out run; GraphSAGE ignores a random network (so its edge over logistic regression is probably not from the links). See notebook 18.
+**Open:** few-shot and MLP-twin results (notebook 19); the pilot dose-response results are local only (`results/pilot/`), not yet in the frozen schema.
+\n
+
+## 2026-12-02 Few-shot and the no-links twin finished (notebook 19)
+
+**What:** 5 seeds, k = 5, 10, 20, 50 labelled stays per class plus an all-labels reference, honest / cheating / random network, CLMBR (cut to 64 numbers, because 769 made one GCN training take over a minute here) and the diagnosis summary, five models and the no-links MLP. Notebook 19 and `results/aggregate/prediction_fewshot.csv`.
+**Findings:** the network does not beat its no-links twin at any label budget (best +0.010 to +0.012 for GraphSAGE on CLMBR at 20 per class; worse than the MLP with all labels). A leak travels through the links too (blood pressure, CLMBR: +0.07 with all labels, 0 for the MLP) but the large leak is in the stay's own diagnoses (MLP +0.09 to +0.19).
+**Notes:** sleep suspended the runs for hours once; a sleep inhibitor held for the rest. The 769-number CLMBR has no MLP twin yet.
+
+## 2026-12-03 Cloud GPU run (Colab) and what it found
+
+**Cloud use (DATA_ACCESS.md, rule 5):** one temporary Google Colab runtime (Colab Pro; a T4 GPU, the A100 was not available), 2026-12-02 about 17:50 to 19:45 local time. **Data uploaded:** derived arrays only (feature matrices incl. CLMBR-derived, link positions, outcomes, an integer rank of prediction time; no ids, dates, sex, ethnicity or patient numbers), 9 parts of under 9 MB, SHA-256 checked on the runtime. **Retrieved:** summary CSVs and per-stay test scores, each pack hash-checked on the laptop. **Ended:** /content emptied, runtime deleted ("No active sessions" in Manage sessions), the code-only notebook moved to Drive's trash, the tab closed. No Drive was mounted.
+**What ran:** J0 smoke, J1 tuning (two label budgets), J2a primary block (20 seeds), J2b confirmatory block (5 seeds), J2r random-network rerun, J4 inductive check (20 seeds), J5 dose-response, J3 graph variants. Plans: `docs/project2-analysis-plan.md` and `docs/cloud-run-plan.md` (committed before the run).
+**Bugs found and fixed on the way:** (1) the random network was not rewired (`len()` of a 2-row array gave 10 swaps), so J2a/J2b random cells were the honest network; fixed, a check now fails if more than 10% of links survive, and the cells were rerun as J2r. (2) J1 wrote rows with different columns into one CSV. (3) Downloads from Colab were blocked by Chrome after the third; reloading the page cleared it.
+**Added 2026-12-03:** sex and ethnicity breakdown of the key contrasts (`scripts/analyze_strata.py`, notebook 21), computed locally from the per-stay test scores and the course `person` table; no cloud. **Not done:** the official Stanford few-shot splits were not attempted: they use Stanford's patient ids, and mapping them onto the trimmed tables was not checked. Our own patient-grouped k-per-class draws (5, 10, 20, 50, all) were used instead.
+
+## 2026-12-03 Project 2 report draft
+
+`report2/` (main.tex, sections, references.bib, main.pdf): a 4-page two-column draft in the Project 1 layout, built from `docs/project2-results.md`; figures from `scripts/make_report_figures.py` (summary tables only). To do before submitting: confirm the full author list of the Mueller et al. reference, add the official-split and second-dataset caveats if wanted, and have a teammate read it.
+
+## 2026-12-04 Official few-shot splits and approval
+
+Ran the key contrasts on Stanford's official few-shot splits locally on CPU (`scripts/phase9_official_splits.py`; per-stay scores in gitignored `results/official/`; summary `results/aggregate/cloud_official_splits.csv`). No cloud use. `DATA_ACCESS.md` approval line now names Jason Fries as reported by Sanjay Malla; the link to the written approval is still to be added.
+
+## 2026-12-04 Requirements runs (local, no cloud)
+
+`scripts/phase10_requirements.py` (GCN, GraphSAGE, GAT, LR, MLP, TR-SAGE with early stopping, ablations, feature sets) and `scripts/phase11_extra.py` (edge weights, patient-subset scale, comorbidity count, structural features from the development graph, bipartite graph) ran on the laptop CPU in parallel; summaries in `results/aggregate/req_*.csv`. Per-stay scores stay local. Report: `report2/`.

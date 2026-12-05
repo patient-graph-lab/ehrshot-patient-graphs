@@ -87,11 +87,26 @@ def new_diagnosis_labels(
     return _one_row_per_time(stays)
 
 
+#: EHRSHOT's "New <diagnosis>" tasks: task -> SNOMED root concept (the concept
+#: and all its descendants count as the diagnosis). Hypertension is the
+#: original; the rest follow the same rule. Checked against Stanford's released
+#: labels (Nov 14 2026): each task matches 93-96% of Stanford's rows, and the
+#: outcomes agree on 99.4-100% of those (celiac and lupus: 100%).
+NEW_DIAGNOSIS_ROOTS: dict[str, int] = {
+    "new_hypertension": ESSENTIAL_HYPERTENSION,  # SNOMED 59621000
+    "new_acutemi": 312327,  # SNOMED 57054005 Acute myocardial infarction
+    "new_celiac": 194992,  # SNOMED 396331005 Celiac disease
+    "new_hyperlipidemia": 432867,  # SNOMED 55822004 Hyperlipidemia
+    "new_lupus": 257628,  # SNOMED 55464009 Systemic lupus erythematosus
+    "new_pancan": 199754,  # SNOMED 372003004 Primary malignant neoplasm of pancreas
+}
+
+
 def rebuild_task_labels(tables: OmopTables, task: str) -> pd.DataFrame:
-    """Labels for one of the project's locked tasks, in the same shape as
+    """Labels for one of the rebuildable tasks, in the same shape as
     Stanford's labeled_patients.csv (patient_id, prediction_time, value)."""
     if task == "guo_los":
         return long_los_labels(tables)
-    if task == "new_hypertension":
-        return new_diagnosis_labels(tables, ESSENTIAL_HYPERTENSION)
+    if task in NEW_DIAGNOSIS_ROOTS:
+        return new_diagnosis_labels(tables, NEW_DIAGNOSIS_ROOTS[task])
     raise ValueError(f"no OMOP label rebuild for task {task!r}")

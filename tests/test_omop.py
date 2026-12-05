@@ -165,3 +165,23 @@ def test_dirichlet_uses_only_fingerprinted_nodes():
     coverage = next(r["value"] for r in rows if r["metric"] == "clmbr_coverage")
     assert coverage == pytest.approx(4 / 6)
     assert any(r["metric"] == "dirichlet_energy_clmbr" for r in rows)
+
+
+def test_rebuild_task_labels_covers_every_new_diagnosis_task():
+    from ehrgraph.data.omop_labels import NEW_DIAGNOSIS_ROOTS, rebuild_task_labels
+
+    assert set(NEW_DIAGNOSIS_ROOTS) == {
+        "new_hypertension",
+        "new_acutemi",
+        "new_celiac",
+        "new_hyperlipidemia",
+        "new_lupus",
+        "new_pancan",
+    }
+    assert len(set(NEW_DIAGNOSIS_ROOTS.values())) == len(NEW_DIAGNOSIS_ROOTS)
+    try:
+        rebuild_task_labels(None, "chexpert")
+    except ValueError as e:
+        assert "chexpert" in str(e)
+    else:
+        raise AssertionError("unknown task should raise")

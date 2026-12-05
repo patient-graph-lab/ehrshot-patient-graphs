@@ -1,0 +1,30 @@
+\section{Model Details}
+\paragraph{Task and baselines.} Each task is binary node classification on the stay's features and, for GNNs, its links. The \emph{non-graph baselines} are L2-regularised logistic regression and an MLP with the same layers, hidden size and training as the GNNs but no links; ``GNN minus MLP'' is exactly what the links add.
+
+\paragraph{GNNs.} All have two layers, 64 hidden units and a sigmoid output, built with PyTorch Geometric~\cite{fey2019pyg}. GCN~\cite{kipf2017gcn} averages a stay and its neighbours with symmetric degree weights; GraphSAGE~\cite{hamilton2017graphsage} combines a separate self-weight with the neighbour mean, $h_i'=\sigma(W_1h_i+W_2\,\mathrm{mean}_{j\in\mathcal N(i)}h_j)$; GAT~\cite{velickovic2018gat} learns attention weights over neighbours, with 4 heads.
+
+\paragraph{Proposed model: TR-SAGE (extra credit, option A).} The finding that links add little and random links hurt suggests a layer that (a) respects time, (b) discounts stale information, and (c) can switch its links off. On a time-respecting graph, with $\Delta_{ji}$ the rank difference between the prediction times of sender $j$ and receiver $i$,
+\begin{align}
+w_{ji} &= \exp\!\big(-\lambda\,\log(1+\Delta_{ji})\big),\quad \lambda=\mathrm{softplus}(\theta)\ge 0,\\
+a_i &= \textstyle\sum_{j\to i} w_{ji}h_j \big/ \sum_{j\to i} w_{ji},\\
+g_i &= \sigma\big(u^{\top}[h_i\,\Vert\,a_i]+b\big),\qquad h_i' = \sigma\big(W_1h_i + g_i\,W_2a_i\big).
+\end{align}
+Messages travel only earlier $\to$ later, so a stay never reads a later stay's record (a leakage-safe layer by construction); $\lambda$ is learned; and the gate $g_i$ lets each stay fall back to its own features, so the model contains the MLP as a special case. We compare it with all required baselines, on the same split, and ablate the gate and the decay.
+
+\paragraph{Protocol.} For seed $s\in\{0,\dots,4\}$ the development patients are split into training and validation, and the fixed test patients are scored once. Training is full-batch with Adam (learning rate 0.01), binary cross-entropy with a positive-class weight, \emph{early stopping} on validation AUROC (patience 25, 20 to 200 epochs), and the epoch with the best validation AUROC is kept. Two settings are tried and chosen on validation (Table~\ref{tab:hp}); logs, per-epoch curves and settings are saved. The earlier cloud run used fixed epochs, hyperparameters tuned once on development folds (grid in the repository), 20 seeds, and a two-level bootstrap over seeds and test patients; its decision rule was registered before the run.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Hyperparameters for the compared models.}
+\label{tab:hp}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+Hidden units, layers & 64, 2 (1 and 3 in ablations) \\
+Optimiser, learning rate & Adam, 0.01 \\
+Dropout, weight decay & (0.5, $5{\times}10^{-4}$) or (0.2, $10^{-2}$), by validation \\
+Early stopping & validation AUROC, patience 25, 20--200 epochs \\
+Batch, seeds & full batch, seeds 0--4 \\
+GAT heads / SAGE aggregator & 4 / mean (1, 2, 8 and max, sum in ablations) \\
+\bottomrule
+\end{tabular}}
+\end{table}
